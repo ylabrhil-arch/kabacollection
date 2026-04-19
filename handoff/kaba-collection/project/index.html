@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KABA Collection — Moroccan Brand</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; background: #F5EDE0; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #C9A84C55; border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+    <rect width="120" height="80" fill="#F5EDE0"/>
+    <text x="60" y="38" font-family="serif" font-size="22" font-weight="bold" fill="#C9A84C" text-anchor="middle">KABA</text>
+    <text x="60" y="52" font-family="serif" font-size="9" fill="#3D2518" text-anchor="middle" letter-spacing="3">COLLECTION</text>
+  </svg>
+</template>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "ivory",
+  "heroLayout": "centered",
+  "showSparkles": true
+}/*EDITMODE-END*/;
+
+const THEMES = {
+  cream: {
+    bg: "#F5EDE0",
+    bgAlt: "#EDE0CE",
+    bgDark: "#3D2518",
+    text: "#3D2518",
+    textLight: "#7A5C46",
+    textMuted: "#A88A72",
+    gold: "#C9A84C",
+    goldLight: "#E8D5A3",
+    surface: "#FAF5EE",
+    surfaceBorder: "#E8D5B0",
+    navBg: "rgba(245,237,224,0.92)",
+    label: "Cream Sand",
+  },
+  mocha: {
+    bg: "#2A1E17",
+    bgAlt: "#3D2B1F",
+    bgDark: "#1A110C",
+    text: "#F5EDE0",
+    textLight: "#D4B896",
+    textMuted: "#8C7060",
+    gold: "#C9A84C",
+    goldLight: "#7A5830",
+    surface: "#3D2B1F",
+    surfaceBorder: "#5A3E2B",
+    navBg: "rgba(42,30,23,0.95)",
+    label: "Deep Mocha",
+  },
+  ivory: {
+    bg: "#FDFAF5",
+    bgAlt: "#F0E9DC",
+    bgDark: "#1A110C",
+    text: "#1A110C",
+    textLight: "#5C3D28",
+    textMuted: "#9C7C62",
+    gold: "#B8922A",
+    goldLight: "#EAD9B0",
+    surface: "#FDFAF5",
+    surfaceBorder: "#D9C9B0",
+    navBg: "rgba(253,250,245,0.96)",
+    label: "Pure Ivory",
+  }
+};
+
+const PHOTOS = [
+  { src: "uploads/9740f11f-a635-42fb-8d6f-a86f76f89e05.jpg", alt: "Kaba Collection bag with dress" },
+  { src: "uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", alt: "Luxury shopping bags" },
+  { src: "uploads/0c6c245e-e609-49bf-ba0b-a061b0419a85.jpg", alt: "Kaba bag luxury" },
+  { src: "uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", alt: "Kaba clothing label" },
+  { src: "uploads/54ba288b-2d64-40e7-927f-2f8b4162e3b9.jpg", alt: "Kaba packaging boxes" },
+  { src: "uploads/942b21a0-28b6-4d5a-b821-b8951d1fa410.jpg", alt: "Kaba gift box" },
+  { src: "uploads/5059e24b-cd7b-4056-9199-975f8ce932b3.jpg", alt: "Kaba ribbons" },
+  { src: "uploads/d1c62639-a20e-4521-9a9c-b302bf10a118.jpg", alt: "Kaba bags delivery" },
+  { src: "uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", alt: "Kaba clothing tags" },
+];
+
+function GoldDivider({ t }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 16, margin: "0 auto", width: "fit-content" }}>
+      <div style={{ width: 40, height: 1, background: t.gold, opacity: 0.5 }} />
+      <div style={{ width: 6, height: 6, background: t.gold, transform: "rotate(45deg)", opacity: 0.8 }} />
+      <div style={{ width: 40, height: 1, background: t.gold, opacity: 0.5 }} />
+    </div>
+  );
+}
+
+function Logo({ t, size = 1 }) {
+  return (
+    <div style={{ lineHeight: 1, userSelect: "none" }}>
+      <div style={{
+        fontFamily: "Cormorant Garamond, serif",
+        fontSize: `${28 * size}px`,
+        fontWeight: 600,
+        color: t.gold,
+        letterSpacing: "0.12em",
+        lineHeight: 1,
+      }}>KABA</div>
+      <div style={{
+        fontFamily: "Jost, sans-serif",
+        fontSize: `${9 * size}px`,
+        fontWeight: 300,
+        color: t.textLight,
+        letterSpacing: "0.35em",
+        textTransform: "uppercase",
+        marginTop: 1,
+      }}>Collection</div>
+    </div>
+  );
+}
+
+function Nav({ t, tweaksOpen }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", handler);
+    return () => window.removeEventListener("scroll", handler);
+  }, []);
+
+  const links = ["About", "Gallery", "How it Works", "Order"];
+
+  return (
+    <nav style={{
+      position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+      background: scrolled ? t.navBg : "transparent",
+      backdropFilter: scrolled ? "blur(12px)" : "none",
+      borderBottom: scrolled ? `1px solid ${t.surfaceBorder}40` : "none",
+      transition: "all 0.4s ease",
+      padding: "0 48px",
+      display: "flex", alignItems: "center", justifyContent: "space-between",
+      height: 72,
+    }}>
+      <a href="#hero" style={{ textDecoration: "none" }}><Logo t={t} /></a>
+      <div style={{ display: "flex", gap: 40, alignItems: "center" }}>
+        {links.map(l => (
+          <a key={l} href={`#${l.toLowerCase().replace(/ /g, "-")}`} style={{
+            fontFamily: "Jost, sans-serif",
+            fontSize: 12,
+            fontWeight: 400,
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: t.textLight,
+            textDecoration: "none",
+            transition: "color 0.2s",
+          }}
+          onMouseEnter={e => e.target.style.color = t.gold}
+          onMouseLeave={e => e.target.style.color = t.textLight}
+          >{l}</a>
+        ))}
+        <a href="#order" style={{
+          fontFamily: "Jost, sans-serif",
+          fontSize: 11,
+          fontWeight: 400,
+          letterSpacing: "0.25em",
+          textTransform: "uppercase",
+          color: t.bg,
+          background: t.gold,
+          padding: "10px 24px",
+          textDecoration: "none",
+          transition: "opacity 0.2s",
+        }}
+        onMouseEnter={e => e.target.style.opacity = "0.85"}
+        onMouseLeave={e => e.target.style.opacity = "1"}
+        >Order Now</a>
+      </div>
+    </nav>
+  );
+}
+
+function Hero({ t, layout }) {
+  return (
+    <section id="hero" style={{
+      minHeight: "100vh",
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: layout === "split" ? "flex-start" : "center",
+      overflow: "hidden",
+      background: t.bg,
+    }}>
+      {/* Background image */}
+      <div style={{
+        position: "absolute", inset: 0,
+        backgroundImage: `url(uploads/9740f11f-a635-42fb-8d6f-a86f76f89e05.jpg)`,
+        backgroundSize: "cover",
+        backgroundPosition: layout === "split" ? "right center" : "center",
+        opacity: layout === "split" ? 1 : 0.18,
+      }} />
+
+      {layout === "split" && (
+        <div style={{
+          position: "absolute", inset: 0,
+          background: `linear-gradient(to right, ${t.bg} 45%, transparent 75%)`,
+        }} />
+      )}
+
+      {layout === "centered" && (
+        <div style={{
+          position: "absolute", inset: 0,
+          background: `linear-gradient(to bottom, ${t.bg}00 0%, ${t.bg}80 60%, ${t.bg} 100%)`,
+        }} />
+      )}
+
+      <div style={{
+        position: "relative", zIndex: 2,
+        textAlign: layout === "split" ? "left" : "center",
+        padding: layout === "split" ? "0 0 0 96px" : "0 24px",
+        maxWidth: layout === "split" ? 600 : 700,
+      }}>
+        <p style={{
+          fontFamily: "Jost, sans-serif",
+          fontSize: 11,
+          letterSpacing: "0.4em",
+          textTransform: "uppercase",
+          color: t.gold,
+          marginBottom: 24,
+        }}>Moroccan Brand · Est. 2023</p>
+        <h1 style={{
+          fontFamily: "Cormorant Garamond, serif",
+          fontSize: "clamp(72px, 10vw, 130px)",
+          fontWeight: 300,
+          color: t.text,
+          lineHeight: 0.9,
+          letterSpacing: "-0.01em",
+          marginBottom: 8,
+        }}>KABA</h1>
+        <p style={{
+          fontFamily: "Cormorant Garamond, serif",
+          fontSize: "clamp(22px, 3vw, 36px)",
+          fontWeight: 300,
+          fontStyle: "italic",
+          color: t.gold,
+          letterSpacing: "0.15em",
+          marginBottom: 32,
+        }}>Collection</p>
+        <GoldDivider t={t} />
+        <p style={{
+          fontFamily: "Jost, sans-serif",
+          fontSize: 15,
+          fontWeight: 300,
+          color: t.textLight,
+          lineHeight: 1.8,
+          marginTop: 32,
+          marginBottom: 48,
+          maxWidth: 420,
+          margin: layout === "split" ? "32px 0 48px" : "32px auto 48px",
+        }}>
+          Every piece is designed for you, and only you.<br />
+          Bespoke fashion made to order from Morocco.
+        </p>
+        <div style={{ display: "flex", gap: 16, justifyContent: layout === "split" ? "flex-start" : "center", flexWrap: "wrap" }}>
+          <a href="#order" style={{
+            fontFamily: "Jost, sans-serif",
+            fontSize: 12,
+            letterSpacing: "0.25em",
+            textTransform: "uppercase",
+            color: t.bg,
+            background: t.gold,
+            padding: "16px 40px",
+            textDecoration: "none",
+            transition: "opacity 0.2s",
+            display: "inline-block",
+          }}
+          onMouseEnter={e => e.target.style.opacity = "0.85"}
+          onMouseLeave={e => e.target.style.opacity = "1"}
+          >Request a Design</a>
+          <a href="#about" style={{
+            fontFamily: "Jost, sans-serif",
+            fontSize: 12,
+            letterSpacing: "0.25em",
+            textTransform: "uppercase",
+            color: t.text,
+            border: `1px solid ${t.surfaceBorder}`,
+            padding: "16px 40px",
+            textDecoration: "none",
+            transition: "border-color 0.2s",
+            display: "inline-block",
+          }}
+          onMouseEnter={e => e.target.style.borderColor = t.gold}
+          onMouseLeave={e => e.target.style.borderColor = t.surfaceBorder}
+          >Our Story</a>
+        </div>
+      </div>
+
+      {/* Scroll hint */}
+      <div style={{
+        position: "absolute", bottom: 40, left: "50%", transform: "translateX(-50%)",
+        display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+        animation: "bounce 2s ease infinite",
+      }}>
+        <p style={{ fontFamily: "Jost", fontSize: 10, letterSpacing: "0.3em", textTransform: "uppercase", color: t.textMuted }}>Scroll</p>
+        <div style={{ width: 1, height: 40, background: `linear-gradient(to bottom, ${t.gold}, transparent)` }} />
+      </div>
+
+      <style>{`@keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }`}</style>
+    </section>
+  );
+}
+
+function About({ t }) {
+  return (
+    <section id="about" style={{ background: t.bgAlt, padding: "120px 48px" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }}>
+        <div>
+          <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>About Us</p>
+          <h2 style={{
+            fontFamily: "Cormorant Garamond, serif",
+            fontSize: "clamp(36px, 4vw, 56px)",
+            fontWeight: 300,
+            color: t.text,
+            lineHeight: 1.1,
+            marginBottom: 32,
+          }}>Designed for you.<br /><em style={{ fontStyle: "italic", color: t.gold }}>Made in Morocco.</em></h2>
+          <GoldDivider t={t} />
+          <p style={{ fontFamily: "Jost", fontSize: 15, fontWeight: 300, color: t.textLight, lineHeight: 1.9, marginTop: 28, marginBottom: 20 }}>
+            Kaba Collection was born from a love of craftsmanship and a belief that every woman deserves clothing that fits her perfectly — in body, soul, and style.
+          </p>
+          <p style={{ fontFamily: "Jost", fontSize: 15, fontWeight: 300, color: t.textLight, lineHeight: 1.9, marginBottom: 36 }}>
+            We don't sell ready-made pieces. Instead, we listen to your vision and bring it to life — from the fabric selection to the final stitch, every detail is made with intention.
+          </p>
+          <div style={{ display: "flex", gap: 40 }}>
+            {[["100%", "Custom Made"], ["Morocco", "Proudly Made"], ["Est. 2023", "The Beginning"]].map(([num, label]) => (
+              <div key={label}>
+                <div style={{ fontFamily: "Cormorant Garamond", fontSize: 28, fontWeight: 500, color: t.gold }}>{num}</div>
+                <div style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.15em", textTransform: "uppercase", color: t.textMuted, marginTop: 4 }}>{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <img src="uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg" alt="label" style={{ width: "100%", aspectRatio: "1", objectFit: "cover" }} />
+          <img src="uploads/942b21a0-28b6-4d5a-b821-b8951d1fa410.jpg" alt="box" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", marginTop: 32 }} />
+          <img src="uploads/5059e24b-cd7b-4056-9199-975f8ce932b3.jpg" alt="ribbons" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", marginTop: -32 }} />
+          <img src="uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg" alt="tags" style={{ width: "100%", aspectRatio: "1", objectFit: "cover" }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks({ t }) {
+  const steps = [
+    { num: "01", title: "Share Your Vision", desc: "Tell us what you're dreaming of — occasion, style, fabric preferences, colors. We listen to every detail." },
+    { num: "02", title: "Design & Consultation", desc: "Our team crafts a custom design proposal just for you. We refine it together until it's exactly right." },
+    { num: "03", title: "Crafted & Delivered", desc: "Your piece is handcrafted in Morocco and delivered to your door in our signature packaging." },
+  ];
+  return (
+    <section id="how-it-works" style={{ background: t.bg, padding: "120px 48px" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
+        <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>The Process</p>
+        <h2 style={{ fontFamily: "Cormorant Garamond", fontSize: "clamp(36px, 4vw, 56px)", fontWeight: 300, color: t.text, marginBottom: 16 }}>How it Works</h2>
+        <GoldDivider t={t} />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 48, marginTop: 72 }}>
+          {steps.map((s, i) => (
+            <div key={i} style={{ textAlign: "center", padding: "48px 32px", background: t.surface, border: `1px solid ${t.surfaceBorder}40`, position: "relative" }}>
+              <div style={{
+                fontFamily: "Cormorant Garamond",
+                fontSize: 72,
+                fontWeight: 300,
+                color: t.gold,
+                opacity: 0.2,
+                lineHeight: 1,
+                position: "absolute",
+                top: 16,
+                left: "50%",
+                transform: "translateX(-50%)",
+              }}>{s.num}</div>
+              <div style={{ position: "relative", zIndex: 1, paddingTop: 48 }}>
+                <h3 style={{ fontFamily: "Cormorant Garamond", fontSize: 26, fontWeight: 500, color: t.text, marginBottom: 16 }}>{s.title}</h3>
+                <div style={{ width: 30, height: 1, background: t.gold, margin: "0 auto 20px" }} />
+                <p style={{ fontFamily: "Jost", fontSize: 14, fontWeight: 300, color: t.textLight, lineHeight: 1.8 }}>{s.desc}</p>
+              </div>
+              {i < 2 && (
+                <div style={{
+                  position: "absolute", right: -25, top: "50%", transform: "translateY(-50%)",
+                  width: 8, height: 8, background: t.gold, clipPath: "polygon(0 50%, 100% 0, 100% 100%)",
+                  zIndex: 2,
+                }} />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Gallery({ t }) {
+  const [selected, setSelected] = useState(null);
+
+  return (
+    <section id="gallery" style={{ background: t.bgAlt, padding: "120px 48px" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>Gallery</p>
+          <h2 style={{ fontFamily: "Cormorant Garamond", fontSize: "clamp(36px, 4vw, 56px)", fontWeight: 300, color: t.text, marginBottom: 16 }}>The World of Kaba</h2>
+          <GoldDivider t={t} />
+        </div>
+        {/* Masonry-style grid */}
+        <div style={{ columns: "3 300px", gap: 16 }}>
+          {PHOTOS.map((p, i) => (
+            <div key={i} style={{
+              breakInside: "avoid",
+              marginBottom: 16,
+              overflow: "hidden",
+              cursor: "pointer",
+              position: "relative",
+            }}
+            onClick={() => setSelected(p)}
+            onMouseEnter={e => e.currentTarget.querySelector("img").style.transform = "scale(1.04)"}
+            onMouseLeave={e => e.currentTarget.querySelector("img").style.transform = "scale(1)"}
+            >
+              <img src={p.src} alt={p.alt} style={{
+                width: "100%",
+                display: "block",
+                transition: "transform 0.6s ease",
+              }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Lightbox */}
+      {selected && (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(0,0,0,0.9)", zIndex: 200,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          cursor: "pointer",
+        }} onClick={() => setSelected(null)}>
+          <img src={selected.src} alt={selected.alt} style={{ maxHeight: "90vh", maxWidth: "90vw", objectFit: "contain" }} />
+          <button onClick={() => setSelected(null)} style={{
+            position: "absolute", top: 32, right: 32,
+            background: "none", border: `1px solid #ffffff40`,
+            color: "white", width: 44, height: 44, cursor: "pointer",
+            fontFamily: "Jost", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center",
+          }}>×</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function OrderForm({ t }) {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", occasion: "", description: "", budget: "", size: "" });
+  const [step, setStep] = useState(1);
+  const [submitted, setSubmitted] = useState(false);
+
+  const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const inputStyle = {
+    width: "100%",
+    background: "transparent",
+    border: "none",
+    borderBottom: `1px solid ${t.surfaceBorder}`,
+    padding: "12px 0",
+    fontFamily: "Jost",
+    fontSize: 15,
+    fontWeight: 300,
+    color: t.text,
+    outline: "none",
+    transition: "border-color 0.2s",
+  };
+  const labelStyle = {
+    fontFamily: "Jost",
+    fontSize: 11,
+    letterSpacing: "0.2em",
+    textTransform: "uppercase",
+    color: t.textMuted,
+    display: "block",
+    marginBottom: 8,
+    marginTop: 32,
+  };
+
+  if (submitted) return (
+    <section id="order" style={{ background: t.bgDark, padding: "120px 48px" }}>
+      <div style={{ maxWidth: 600, margin: "0 auto", textAlign: "center" }}>
+        <div style={{ width: 64, height: 64, border: `1px solid ${t.gold}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 32px", fontSize: 28, color: t.gold }}>✦</div>
+        <h2 style={{ fontFamily: "Cormorant Garamond", fontSize: 48, fontWeight: 300, color: "#F5EDE0", marginBottom: 16 }}>Thank You</h2>
+        <p style={{ fontFamily: "Jost", fontSize: 15, fontWeight: 300, color: "#C4A882", lineHeight: 1.8 }}>
+          Your request has been received. We'll be in touch within 24–48 hours to begin your bespoke journey.
+        </p>
+        <div style={{ marginTop: 48 }}><GoldDivider t={{ gold: t.gold }} /></div>
+        <p style={{ fontFamily: "Cormorant Garamond", fontStyle: "italic", fontSize: 20, color: "#C9A84C", marginTop: 32 }}>@Kaba__Collection</p>
+      </div>
+    </section>
+  );
+
+  return (
+    <section id="order" style={{ background: t.bgDark, padding: "120px 48px" }}>
+      <div style={{ maxWidth: 800, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>Custom Order</p>
+          <h2 style={{ fontFamily: "Cormorant Garamond", fontSize: "clamp(36px, 4vw, 56px)", fontWeight: 300, color: "#F5EDE0", marginBottom: 16 }}>Start Your Order</h2>
+          <GoldDivider t={{ gold: t.gold }} />
+          <p style={{ fontFamily: "Jost", fontSize: 14, fontWeight: 300, color: "#C4A882", marginTop: 24, lineHeight: 1.8 }}>
+            Fill in the form below and we'll reach out to bring your vision to life.
+          </p>
+        </div>
+
+        {/* Progress */}
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 56 }}>
+          {[1, 2, 3].map(n => (
+            <div key={n} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{
+                width: 32, height: 32,
+                border: `1px solid ${step >= n ? t.gold : "#ffffff20"}`,
+                background: step > n ? t.gold : "transparent",
+                color: step > n ? "#1A110C" : step === n ? t.gold : "#ffffff30",
+                fontFamily: "Jost", fontSize: 12,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transition: "all 0.3s",
+              }}>{step > n ? "✓" : n}</div>
+              {n < 3 && <div style={{ width: 40, height: 1, background: step > n ? t.gold : "#ffffff15" }} />}
+            </div>
+          ))}
+        </div>
+
+        {step === 1 && (
+          <div>
+            <label style={labelStyle}>Full Name</label>
+            <input style={inputStyle} value={form.name} onChange={e => update("name", e.target.value)} placeholder="Your name" onFocus={e => e.target.style.borderColor = t.gold} onBlur={e => e.target.style.borderColor = t.surfaceBorder} />
+            <label style={labelStyle}>Email Address</label>
+            <input style={inputStyle} value={form.email} onChange={e => update("email", e.target.value)} placeholder="your@email.com" onFocus={e => e.target.style.borderColor = t.gold} onBlur={e => e.target.style.borderColor = t.surfaceBorder} />
+            <label style={labelStyle}>Phone / WhatsApp</label>
+            <input style={inputStyle} value={form.phone} onChange={e => update("phone", e.target.value)} placeholder="+212..." onFocus={e => e.target.style.borderColor = t.gold} onBlur={e => e.target.style.borderColor = t.surfaceBorder} />
+          </div>
+        )}
+        {step === 2 && (
+          <div>
+            <label style={labelStyle}>Occasion</label>
+            <select style={{ ...inputStyle, cursor: "pointer", background: "transparent" }} value={form.occasion} onChange={e => update("occasion", e.target.value)} onFocus={e => e.target.style.borderColor = t.gold} onBlur={e => e.target.style.borderColor = t.surfaceBorder}>
+              <option value="" style={{ background: "#2A1E17" }}>Select an occasion…</option>
+              {["Wedding / Bridal", "Event Wear", "Everyday Wear", "Occasion Wear", "Traditional Ceremony", "Other"].map(o => <option key={o} value={o} style={{ background: "#2A1E17" }}>{o}</option>)}
+            </select>
+            <label style={labelStyle}>Your Size</label>
+            <input style={inputStyle} value={form.size} onChange={e => update("size", e.target.value)} placeholder="e.g. S / M / or your measurements" onFocus={e => e.target.style.borderColor = t.gold} onBlur={e => e.target.style.borderColor = t.surfaceBorder} />
+            <label style={labelStyle}>Estimated Budget</label>
+            <select style={{ ...inputStyle, cursor: "pointer", background: "transparent" }} value={form.budget} onChange={e => update("budget", e.target.value)} onFocus={e => e.target.style.borderColor = t.gold} onBlur={e => e.target.style.borderColor = t.surfaceBorder}>
+              <option value="" style={{ background: "#2A1E17" }}>Select a range…</option>
+              {["Under 500 MAD", "500 – 1,500 MAD", "1,500 – 3,000 MAD", "3,000 – 5,000 MAD", "5,000+ MAD"].map(o => <option key={o} value={o} style={{ background: "#2A1E17" }}>{o}</option>)}
+            </select>
+          </div>
+        )}
+        {step === 3 && (
+          <div>
+            <label style={labelStyle}>Describe Your Dream Piece</label>
+            <textarea
+              style={{ ...inputStyle, borderBottom: "none", border: `1px solid ${t.surfaceBorder}`, padding: "16px", resize: "vertical", minHeight: 160 }}
+              value={form.description}
+              onChange={e => update("description", e.target.value)}
+              placeholder="Tell us everything — colors, fabrics, style, inspiration images, any details that matter to you…"
+              onFocus={e => e.target.style.borderColor = t.gold}
+              onBlur={e => e.target.style.borderColor = t.surfaceBorder}
+            />
+            <p style={{ fontFamily: "Jost", fontSize: 12, color: "#ffffff30", marginTop: 16, lineHeight: 1.7 }}>
+              You can also reach us directly on Instagram <span style={{ color: t.gold }}>@Kaba__Collection</span> or via WhatsApp.
+            </p>
+          </div>
+        )}
+
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 48 }}>
+          {step > 1 ? (
+            <button onClick={() => setStep(s => s - 1)} style={{
+              fontFamily: "Jost", fontSize: 12, letterSpacing: "0.2em", textTransform: "uppercase",
+              color: "#C4A882", background: "transparent", border: "1px solid #ffffff20",
+              padding: "14px 32px", cursor: "pointer", transition: "border-color 0.2s",
+            }}
+            onMouseEnter={e => e.target.style.borderColor = t.gold}
+            onMouseLeave={e => e.target.style.borderColor = "#ffffff20"}
+            >← Back</button>
+          ) : <div />}
+          {step < 3 ? (
+            <button onClick={() => setStep(s => s + 1)} style={{
+              fontFamily: "Jost", fontSize: 12, letterSpacing: "0.25em", textTransform: "uppercase",
+              color: "#1A110C", background: t.gold,
+              padding: "14px 40px", cursor: "pointer", border: "none", transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => e.target.style.opacity = "0.85"}
+            onMouseLeave={e => e.target.style.opacity = "1"}
+            >Continue →</button>
+          ) : (
+            <button onClick={() => setSubmitted(true)} style={{
+              fontFamily: "Jost", fontSize: 12, letterSpacing: "0.25em", textTransform: "uppercase",
+              color: "#1A110C", background: t.gold,
+              padding: "14px 40px", cursor: "pointer", border: "none", transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => e.target.style.opacity = "0.85"}
+            onMouseLeave={e => e.target.style.opacity = "1"}
+            >Send Request ✦</button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer({ t }) {
+  return (
+    <footer style={{ background: t.bgDark, borderTop: "1px solid #ffffff10", padding: "48px 48px 32px" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 24 }}>
+        <Logo t={{ gold: "#C9A84C", textLight: "#8C7060" }} />
+        <div style={{ textAlign: "center" }}>
+          <GoldDivider t={{ gold: "#C9A84C" }} />
+          <p style={{ fontFamily: "Jost", fontSize: 11, color: "#8C7060", marginTop: 12, letterSpacing: "0.1em" }}>© 2024 Kaba Collection · All rights reserved</p>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <a href="https://instagram.com/kaba__collection" style={{ fontFamily: "Cormorant Garamond", fontStyle: "italic", fontSize: 18, color: "#C9A84C", textDecoration: "none" }}>@Kaba__Collection</a>
+          <p style={{ fontFamily: "Jost", fontSize: 11, color: "#8C7060", marginTop: 4, letterSpacing: "0.1em" }}>www.kabacollection.com</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// Tweaks Panel
+function TweaksPanel({ tweaks, setTweaks, visible }) {
+  const themes = ["cream", "mocha", "ivory"];
+  const layouts = ["centered", "split"];
+  if (!visible) return null;
+  return (
+    <div style={{
+      position: "fixed", bottom: 24, right: 24, zIndex: 300,
+      background: "rgba(26,17,12,0.96)", backdropFilter: "blur(16px)",
+      border: "1px solid #C9A84C40",
+      padding: 24, width: 260,
+      fontFamily: "Jost",
+    }}>
+      <p style={{ fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", color: "#C9A84C", marginBottom: 20 }}>Tweaks</p>
+
+      <p style={{ fontSize: 11, color: "#8C7060", marginBottom: 10, letterSpacing: "0.15em", textTransform: "uppercase" }}>Color Theme</p>
+      <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+        {themes.map(th => (
+          <button key={th} onClick={() => setTweaks(p => ({ ...p, theme: th }))} style={{
+            flex: 1, padding: "8px 0", cursor: "pointer",
+            fontFamily: "Jost", fontSize: 11, letterSpacing: "0.1em", textTransform: "capitalize",
+            background: tweaks.theme === th ? "#C9A84C" : "transparent",
+            color: tweaks.theme === th ? "#1A110C" : "#C4A882",
+            border: `1px solid ${tweaks.theme === th ? "#C9A84C" : "#ffffff20"}`,
+            transition: "all 0.2s",
+          }}>{THEMES[th].label.split(" ")[0]}</button>
+        ))}
+      </div>
+
+      <p style={{ fontSize: 11, color: "#8C7060", marginBottom: 10, letterSpacing: "0.15em", textTransform: "uppercase" }}>Hero Layout</p>
+      <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+        {layouts.map(ly => (
+          <button key={ly} onClick={() => setTweaks(p => ({ ...p, heroLayout: ly }))} style={{
+            flex: 1, padding: "8px 0", cursor: "pointer",
+            fontFamily: "Jost", fontSize: 11, letterSpacing: "0.1em", textTransform: "capitalize",
+            background: tweaks.heroLayout === ly ? "#C9A84C" : "transparent",
+            color: tweaks.heroLayout === ly ? "#1A110C" : "#C4A882",
+            border: `1px solid ${tweaks.heroLayout === ly ? "#C9A84C" : "#ffffff20"}`,
+            transition: "all 0.2s",
+          }}>{ly}</button>
+        ))}
+      </div>
+
+      <p style={{ fontSize: 11, color: "#8C7060", marginBottom: 10, letterSpacing: "0.15em", textTransform: "uppercase" }}>Gold Sparkles</p>
+      <button onClick={() => setTweaks(p => ({ ...p, showSparkles: !p.showSparkles }))} style={{
+        width: "100%", padding: "8px 0", cursor: "pointer",
+        fontFamily: "Jost", fontSize: 11,
+        background: tweaks.showSparkles ? "#C9A84C" : "transparent",
+        color: tweaks.showSparkles ? "#1A110C" : "#C4A882",
+        border: `1px solid ${tweaks.showSparkles ? "#C9A84C" : "#ffffff20"}`,
+        transition: "all 0.2s",
+      }}>{tweaks.showSparkles ? "On" : "Off"}</button>
+    </div>
+  );
+}
+
+// Sparkles decoration
+function Sparkles({ t }) {
+  return (
+    <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, overflow: "hidden" }}>
+      {[...Array(6)].map((_, i) => (
+        <div key={i} style={{
+          position: "absolute",
+          left: `${[10, 25, 50, 70, 85, 95][i]}%`,
+          top: `${[20, 65, 40, 80, 15, 55][i]}%`,
+          width: 6, height: 6,
+          background: t.gold,
+          clipPath: "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)",
+          opacity: 0.15,
+          animation: `sparkle ${[3,4,3.5,4.5,3,4][i]}s ease-in-out infinite ${[0,0.5,1,1.5,2,0.3][i]}s`,
+        }} />
+      ))}
+      <style>{`@keyframes sparkle { 0%,100%{opacity:0.1;transform:scale(1)} 50%{opacity:0.3;transform:scale(1.3)} }`}</style>
+    </div>
+  );
+}
+
+function App() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("kaba_tweaks") || "{}") } catch { return {} } })();
+  const [tweaks, setTweaks] = useState({ ...TWEAK_DEFAULTS, ...saved });
+  const [tweaksVisible, setTweaksVisible] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("kaba_tweaks", JSON.stringify(tweaks));
+    window.parent.postMessage({ type: "__edit_mode_set_keys", edits: tweaks }, "*");
+  }, [tweaks]);
+
+  useEffect(() => {
+    window.addEventListener("message", e => {
+      if (e.data?.type === "__activate_edit_mode") setTweaksVisible(true);
+      if (e.data?.type === "__deactivate_edit_mode") setTweaksVisible(false);
+    });
+    window.parent.postMessage({ type: "__edit_mode_available" }, "*");
+  }, []);
+
+  const t = THEMES[tweaks.theme];
+
+  return (
+    <div style={{ background: t.bg, minHeight: "100vh", transition: "background 0.5s ease" }}>
+      {tweaks.showSparkles && <Sparkles t={t} />}
+      <Nav t={t} />
+      <Hero t={t} layout={tweaks.heroLayout} />
+      <About t={t} />
+      <HowItWorks t={t} />
+      <Gallery t={t} />
+      <OrderForm t={t} />
+      <Footer t={t} />
+      <TweaksPanel tweaks={tweaks} setTweaks={setTweaks} visible={tweaksVisible} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
