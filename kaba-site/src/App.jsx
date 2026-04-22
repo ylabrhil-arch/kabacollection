@@ -7,6 +7,7 @@ import Gallery from "./components/Gallery";
 import OrderForm from "./components/OrderForm";
 import Footer from "./components/Footer";
 import Sparkles from "./components/Sparkles";
+import WhatsAppButton from "./components/WhatsAppButton";
 import { THEME as t } from "./theme";
 import { LanguageContext } from "./i18n";
 
@@ -24,6 +25,7 @@ export default function App() {
         <Gallery />
         <OrderForm />
         <Footer />
+        <WhatsAppButton />
       </div>
     </LanguageContext.Provider>
   );

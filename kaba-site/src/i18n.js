@@ -68,7 +68,7 @@ export const T = {
       thanksMsg: "Your request has been received. We'll be in touch within 24–48 hours to begin your bespoke journey.",
     },
     footer: {
-      copy: "© 2024 Kaba Collection · All rights reserved",
+      copy: "© 2026 Kaba Collection · All rights reserved",
     },
   },
   fr: {
@@ -135,7 +135,7 @@ export const T = {
       thanksMsg: "Votre demande a bien été reçue. Nous vous contacterons dans les 24 à 48 heures pour commencer votre parcours sur mesure.",
     },
     footer: {
-      copy: "© 2024 Kaba Collection · Tous droits réservés",
+      copy: "© 2026 Kaba Collection · Tous droits réservés",
     },
   },
 };

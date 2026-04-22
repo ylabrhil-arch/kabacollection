@@ -38,9 +38,9 @@ export default function Hero() {
           {tx.subtitle.split("\n").map((line, i) => <span key={i}>{line}{i === 0 && <br />}</span>)}
         </p>
         <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-          <a href="#order" style={{ fontFamily: "Jost, sans-serif", fontSize: 12, letterSpacing: "0.25em", textTransform: "uppercase", color: t.bg, background: t.gold, padding: "16px 40px", textDecoration: "none", transition: "opacity 0.2s", display: "inline-block" }}
+          <a href="/order" onClick={e => { e.preventDefault(); document.getElementById("order").scrollIntoView({ behavior: "smooth" }); history.pushState(null, "", "/order"); }} style={{ fontFamily: "Jost, sans-serif", fontSize: 12, letterSpacing: "0.25em", textTransform: "uppercase", color: t.bg, background: t.gold, padding: "16px 40px", textDecoration: "none", transition: "opacity 0.2s", display: "inline-block" }}
             onMouseEnter={e => e.target.style.opacity = "0.85"} onMouseLeave={e => e.target.style.opacity = "1"}>{tx.cta}</a>
-          <a href="#about" style={{ fontFamily: "Jost, sans-serif", fontSize: 12, letterSpacing: "0.25em", textTransform: "uppercase", color: t.text, border: `1px solid ${t.surfaceBorder}`, padding: "16px 40px", textDecoration: "none", transition: "border-color 0.2s", display: "inline-block" }}
+          <a href="/about" onClick={e => { e.preventDefault(); document.getElementById("about").scrollIntoView({ behavior: "smooth" }); history.pushState(null, "", "/about"); }} style={{ fontFamily: "Jost, sans-serif", fontSize: 12, letterSpacing: "0.25em", textTransform: "uppercase", color: t.text, border: `1px solid ${t.surfaceBorder}`, padding: "16px 40px", textDecoration: "none", transition: "border-color 0.2s", display: "inline-block" }}
             onMouseEnter={e => e.target.style.borderColor = t.gold} onMouseLeave={e => e.target.style.borderColor = t.surfaceBorder}>{tx.story}</a>
         </div>
       </div>

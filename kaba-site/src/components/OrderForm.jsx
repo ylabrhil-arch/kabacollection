@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { THEME as t } from "../theme";
 import { LanguageContext, T } from "../i18n";
 import GoldDivider from "./GoldDivider";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const inputStyle = {
   width: "100%",
@@ -35,6 +36,7 @@ export default function OrderForm() {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
 
+  const [formRef, formVisible] = useScrollReveal();
   const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const focusGold = e => e.target.style.borderColor = t.gold;
   const blurReset = e => e.target.style.borderColor = t.surfaceBorder;
@@ -53,7 +55,7 @@ export default function OrderForm() {
 
   return (
     <section id="order" style={{ background: t.bgDark, padding: "120px 48px" }}>
-      <div style={{ maxWidth: 800, margin: "0 auto" }}>
+      <div ref={formRef} className={`reveal from-up${formVisible ? " visible" : ""}`} style={{ maxWidth: 800, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 64 }}>
           <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>{tx.label}</p>
           <h2 style={{ fontFamily: "Cormorant Garamond", fontSize: "clamp(36px, 4vw, 56px)", fontWeight: 300, color: "#F5EDE0", marginBottom: 16 }}>{tx.heading}</h2>
