@@ -14,8 +14,8 @@ export default function About() {
     <section id="about" className="about-section">
       <div className="about-inner">
         <div ref={leftRef} className={`about-text reveal from-left${leftVisible ? " visible" : ""}`}>
-          <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>{tx.label}</p>
-          <h2 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(36px, 4vw, 56px)", fontWeight: 300, color: t.text, lineHeight: 1.1, marginBottom: 32 }}>
+          <p style={{ fontFamily: "Jost", fontSize: 10, letterSpacing: "0.55em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>{tx.label}</p>
+          <h2 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(38px, 4vw, 62px)", fontWeight: 200, color: t.text, lineHeight: 1.05, marginBottom: 32 }}>
             {tx.heading1}<br /><em style={{ fontStyle: "italic", color: t.gold }}>{tx.heading2}</em>
           </h2>
           <GoldDivider />

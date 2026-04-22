@@ -15,13 +15,18 @@ function scrollToSection(id) {
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang, setLang } = useContext(LanguageContext);
   const tx = T[lang].nav;
   const observerRef = useRef(null);
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 60);
+    const handler = () => {
+      const y = window.scrollY;
+      setScrolled(y > 60);
+      setAtTop(y < window.innerHeight - 80);
+    };
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
   }, []);
@@ -66,15 +71,17 @@ export default function Nav() {
     setMenuOpen(false);
   };
 
+  const onDark = !scrolled && !menuOpen;
+
   const linkStyle = {
     fontFamily: "Jost, sans-serif",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: 400,
-    letterSpacing: "0.2em",
+    letterSpacing: "0.22em",
     textTransform: "uppercase",
-    color: t.textLight,
+    color: onDark ? "rgba(240,228,208,0.75)" : t.textLight,
     textDecoration: "none",
-    transition: "color 0.2s",
+    transition: "color 0.3s",
   };
 
   return (
@@ -82,8 +89,8 @@ export default function Nav() {
       <nav style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
         background: scrolled || menuOpen ? t.navBg : "transparent",
-        backdropFilter: scrolled || menuOpen ? "blur(12px)" : "none",
-        borderBottom: scrolled || menuOpen ? `1px solid ${t.surfaceBorder}40` : "none",
+        backdropFilter: scrolled || menuOpen ? "blur(16px)" : "none",
+        borderBottom: scrolled || menuOpen ? `1px solid ${t.surfaceBorder}60` : "none",
         transition: "all 0.4s ease",
         padding: "0 24px",
         display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -102,7 +109,7 @@ export default function Nav() {
               onClick={e => { e.preventDefault(); handleNavClick(l.id); }}
               style={linkStyle}
               onMouseEnter={e => e.target.style.color = t.gold}
-              onMouseLeave={e => e.target.style.color = t.textLight}
+              onMouseLeave={e => e.target.style.color = onDark ? "rgba(240,228,208,0.75)" : t.textLight}
             >{l.label}</a>
           ))}
 
