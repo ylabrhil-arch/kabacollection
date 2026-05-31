@@ -34,9 +34,9 @@ export const T = {
       inquire: "Inquire",
       viewAll: "Request a Custom Piece",
       items: [
-        { src: "/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", name: "Nour Kaftan", desc: "Hand-finished silk crêpe with gold embroidery.", tag: "New", price: "From 4,200 MAD" },
-        { src: "/uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", name: "Lina Abaya", desc: "Flowing satin with sculpted ruffle sleeves.", tag: "Limited", price: "From 3,400 MAD" },
-        { src: "/uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", name: "Sahar Set", desc: "Two-piece occasion ensemble in bespoke fabrics.", tag: "Bespoke", price: "From 5,600 MAD" },
+        { src: "/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", name: "Nour Kaftan", desc: "Hand-finished silk crêpe with gold embroidery.", tag: "New", price: "From 350 DH" },
+        { src: "/uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", name: "Lina Abaya", desc: "Flowing satin with sculpted ruffle sleeves.", tag: "Limited", price: "From 450 DH" },
+        { src: "/uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", name: "Sahar Set", desc: "Two-piece occasion ensemble in bespoke fabrics.", tag: "Bespoke", price: "From 550 DH" },
       ],
     },
     gallery: {
@@ -104,9 +104,9 @@ export const T = {
       inquire: "Demander",
       viewAll: "Demander une pièce sur mesure",
       items: [
-        { src: "/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", name: "Caftan Nour", desc: "Crêpe de soie finie main, broderie dorée.", tag: "Nouveau", price: "Dès 4 200 MAD" },
-        { src: "/uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", name: "Abaya Lina", desc: "Satin fluide avec manches volantées sculptées.", tag: "Édition limitée", price: "Dès 3 400 MAD" },
-        { src: "/uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", name: "Ensemble Sahar", desc: "Tenue deux pièces en tissus sur mesure.", tag: "Sur mesure", price: "Dès 5 600 MAD" },
+        { src: "/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", name: "Caftan Nour", desc: "Crêpe de soie finie main, broderie dorée.", tag: "Nouveau", price: "Dès 350 DH" },
+        { src: "/uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", name: "Abaya Lina", desc: "Satin fluide avec manches volantées sculptées.", tag: "Édition limitée", price: "Dès 450 DH" },
+        { src: "/uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", name: "Ensemble Sahar", desc: "Tenue deux pièces en tissus sur mesure.", tag: "Sur mesure", price: "Dès 550 DH" },
       ],
     },
     gallery: {
