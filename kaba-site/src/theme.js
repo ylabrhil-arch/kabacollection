@@ -1,31 +1,27 @@
 export const THEME = {
-  // Light sections
-  bg: "#FAF5EE",
-  bgAlt: "#F0E8D8",
+  // Deep espresso backgrounds
+  bg: "#0A0908",
+  bgAlt: "#141210",
+  bgDark: "#0A0908",
+  bgDark2: "#141210",
 
-  // Dark sections
-  bgDark: "#0C0806",
-  bgDark2: "#140E09",
+  // Soft alabaster text
+  text: "#F5F2EB",
+  textLight: "#DFDCD6",
+  textMuted: "#A39E93",
+  textOnDark: "#F5F2EB",
+  textMutedOnDark: "#A39E93",
 
-  // Text — light sections
-  text: "#0C0806",
-  textLight: "#5C3D28",
-  textMuted: "#9C7C62",
-
-  // Text — dark sections
-  textOnDark: "#F0E4D0",
-  textMutedOnDark: "#907050",
-
-  // Gold
-  gold: "#C49A3C",
-  goldLight: "#E8D5A0",
-  goldDim: "#6B5020",
+  // Muted sophisticated gold
+  gold: "#C7A97A",
+  goldLight: "#DFCDAE",
+  goldDim: "#6B5A40",
 
   // Surfaces
-  surface: "#F5EDE0",
-  surfaceBorder: "#D4C4A8",
+  surface: "#1A1816",
+  surfaceBorder: "#2E2A25",
 
-  // Nav
-  navBg: "rgba(250,245,238,0.97)",
-  navBgDark: "rgba(12,8,6,0.97)",
+  // Nav (Glassmorphism)
+  navBg: "rgba(10, 9, 8, 0.75)",
+  navBgDark: "rgba(10, 9, 8, 0.75)",
 };

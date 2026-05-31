@@ -8,7 +8,7 @@ export const T = {
     nav: {
       about: "About",
       gallery: "Gallery",
-      howItWorks: "How it Works",
+      newArrivals: "New Arrivals",
       order: "Order",
       orderNow: "Order Now",
     },
@@ -27,13 +27,16 @@ export const T = {
       p2: "We don't sell ready-made pieces. Instead, we listen to your vision and bring it to life — from the fabric selection to the final stitch, every detail is made with intention.",
       stats: [["100%", "Custom Made"], ["Morocco", "Proudly Made"], ["Est. 2023", "The Beginning"]],
     },
-    how: {
-      label: "The Process",
-      heading: "How it Works",
-      steps: [
-        { num: "01", title: "Share Your Vision", desc: "Tell us what you're dreaming of — occasion, style, fabric preferences, colors. We listen to every detail." },
-        { num: "02", title: "Design & Consultation", desc: "Our team crafts a custom design proposal just for you. We refine it together until it's exactly right." },
-        { num: "03", title: "Crafted & Delivered", desc: "Your piece is handcrafted in Morocco and delivered to your door in our signature packaging." },
+    arrivals: {
+      label: "Spring 2026",
+      heading: "New Arrivals",
+      sub: "Freshly crafted pieces from our atelier — each one made to order in Morocco.",
+      inquire: "Inquire",
+      viewAll: "Request a Custom Piece",
+      items: [
+        { src: "/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", name: "Nour Kaftan", desc: "Hand-finished silk crêpe with gold embroidery.", tag: "New", price: "From 4,200 MAD" },
+        { src: "/uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", name: "Lina Abaya", desc: "Flowing satin with sculpted ruffle sleeves.", tag: "Limited", price: "From 3,400 MAD" },
+        { src: "/uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", name: "Sahar Set", desc: "Two-piece occasion ensemble in bespoke fabrics.", tag: "Bespoke", price: "From 5,600 MAD" },
       ],
     },
     gallery: {
@@ -75,7 +78,7 @@ export const T = {
     nav: {
       about: "À propos",
       gallery: "Galerie",
-      howItWorks: "Comment ça marche",
+      newArrivals: "Nouveautés",
       order: "Commander",
       orderNow: "Commander",
     },
@@ -94,13 +97,16 @@ export const T = {
       p2: "Nous ne vendons pas de pièces prêtes à porter. Au lieu de cela, nous écoutons votre vision et la concrétisons — de la sélection du tissu à la dernière couture, chaque détail est réalisé avec intention.",
       stats: [["100%", "Sur mesure"], ["Maroc", "Fabriqué avec fierté"], ["Créée en 2023", "Le début"]],
     },
-    how: {
-      label: "Le processus",
-      heading: "Comment ça marche",
-      steps: [
-        { num: "01", title: "Partagez votre vision", desc: "Dites-nous ce dont vous rêvez — occasion, style, préférences de tissus, couleurs. Nous écoutons chaque détail." },
-        { num: "02", title: "Design & Consultation", desc: "Notre équipe crée une proposition de design personnalisée pour vous. Nous la peaufinons ensemble jusqu'à ce qu'elle soit parfaite." },
-        { num: "03", title: "Fabriqué & Livré", desc: "Votre pièce est confectionnée à la main au Maroc et livrée à votre porte dans notre emballage signature." },
+    arrivals: {
+      label: "Printemps 2026",
+      heading: "Nouveautés",
+      sub: "Pièces fraîchement créées dans notre atelier — chacune réalisée sur mesure au Maroc.",
+      inquire: "Demander",
+      viewAll: "Demander une pièce sur mesure",
+      items: [
+        { src: "/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg", name: "Caftan Nour", desc: "Crêpe de soie finie main, broderie dorée.", tag: "Nouveau", price: "Dès 4 200 MAD" },
+        { src: "/uploads/22dde35e-b31e-42ae-b76e-afbef295aabf.jpg", name: "Abaya Lina", desc: "Satin fluide avec manches volantées sculptées.", tag: "Édition limitée", price: "Dès 3 400 MAD" },
+        { src: "/uploads/cf063229-74ca-4c79-abc4-f71ca25de68b.jpg", name: "Ensemble Sahar", desc: "Tenue deux pièces en tissus sur mesure.", tag: "Sur mesure", price: "Dès 5 600 MAD" },
       ],
     },
     gallery: {

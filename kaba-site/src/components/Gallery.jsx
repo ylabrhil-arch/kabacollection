@@ -1,71 +1,141 @@
 import { useState, useContext } from "react";
-import { THEME as t } from "../theme";
+import { motion, AnimatePresence } from "framer-motion";
 import { LanguageContext, T } from "../i18n";
 import { PHOTOS } from "../data";
-import GoldDivider from "./GoldDivider";
-import { useScrollReveal } from "../hooks/useScrollReveal";
+import { X } from "lucide-react";
 
 export default function Gallery() {
   const [selected, setSelected] = useState(null);
   const { lang } = useContext(LanguageContext);
   const tx = T[lang].gallery;
-  const [headRef, headVisible] = useScrollReveal();
-  const [gridRef, gridVisible] = useScrollReveal();
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.95 },
+    visible: { opacity: 1, scale: 1, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+  };
 
   return (
-    <section id="gallery" className="gallery-section">
-      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <div ref={headRef} className={`reveal from-up${headVisible ? " visible" : ""}`} style={{ textAlign: "center", marginBottom: 64 }}>
-          <p style={{ fontFamily: "Jost", fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", color: t.gold, marginBottom: 20 }}>{tx.label}</p>
-          <h2 style={{ fontFamily: "Cormorant Garamond", fontSize: "clamp(32px, 4vw, 56px)", fontWeight: 300, color: t.text, marginBottom: 16 }}>{tx.heading}</h2>
-          <GoldDivider />
-        </div>
-        <div ref={gridRef} className="gallery-grid">
+    <section id="gallery" style={{
+      background: "var(--color-bg-alt)",
+      padding: "150px 0",
+    }}>
+      <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 2rem" }}>
+        
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={{
+            hidden: { opacity: 0, y: 30 },
+            visible: { opacity: 1, y: 0, transition: { duration: 0.8 } }
+          }}
+          style={{ textAlign: "center", marginBottom: "5rem" }}
+        >
+          <p className="subheading-tracked" style={{ marginBottom: "1.5rem" }}>{tx.label}</p>
+          <h2 className="heading-editorial" style={{ fontSize: "clamp(2rem, 3.5vw, 4rem)", marginBottom: "1.5rem" }}>{tx.heading}</h2>
+          <div style={{ width: "40px", height: "1px", background: "var(--color-gold)", margin: "0 auto" }} />
+        </motion.div>
+
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={containerVariants}
+          className="gallery-grid"
+        >
           {PHOTOS.map((p, i) => (
-            <div
+            <motion.div
               key={i}
-              className={`gallery-item reveal from-up delay-${Math.min(i + 1, 5)}${gridVisible ? " visible" : ""}`}
+              variants={itemVariants}
+              className="gallery-item img-container"
               onClick={() => setSelected(p)}
-              onMouseEnter={e => e.currentTarget.querySelector("img").style.transform = "scale(1.04)"}
-              onMouseLeave={e => e.currentTarget.querySelector("img").style.transform = "scale(1)"}
+              style={{ cursor: "pointer" }}
             >
-              <img src={p.src} alt={p.alt} style={{ width: "100%", display: "block", transition: "transform 0.6s ease" }} />
-            </div>
+              <img src={p.src} alt={p.alt} />
+              <div className="gallery-overlay" />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
 
-      {selected && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.9)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
-          onClick={() => setSelected(null)}>
-          <img src={selected.src} alt={selected.alt} style={{ maxHeight: "90vh", maxWidth: "90vw", objectFit: "contain" }} />
-          <button onClick={() => setSelected(null)} style={{ position: "absolute", top: 32, right: 32, background: "none", border: "1px solid #ffffff40", color: "white", width: 44, height: 44, cursor: "pointer", fontFamily: "Jost", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>×</button>
-        </div>
-      )}
+      <AnimatePresence>
+        {selected && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{ 
+              position: "fixed", inset: 0, 
+              background: "rgba(10,9,8,0.95)", 
+              backdropFilter: "blur(8px)",
+              zIndex: 200, 
+              display: "flex", alignItems: "center", justifyContent: "center", 
+              cursor: "zoom-out" 
+            }}
+            onClick={() => setSelected(null)}
+          >
+            <motion.img 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              src={selected.src} alt={selected.alt} 
+              style={{ maxHeight: "90vh", maxWidth: "90vw", objectFit: "contain", boxShadow: "0 20px 50px rgba(0,0,0,0.5)" }} 
+            />
+            <button 
+              onClick={() => setSelected(null)} 
+              style={{ 
+                position: "absolute", top: "2rem", right: "2rem", 
+                background: "transparent", border: "1px solid var(--color-surface-border)", 
+                color: "var(--color-text)", width: "50px", height: "50px", borderRadius: "50%",
+                cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+                transition: "all 0.3s ease"
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.borderColor = "var(--color-gold)";
+                e.currentTarget.style.color = "var(--color-gold)";
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.borderColor = "var(--color-surface-border)";
+                e.currentTarget.style.color = "var(--color-text)";
+              }}
+            >
+              <X size={24} strokeWidth={1} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <style>{`
-        .gallery-section {
-          background: ${t.bgAlt};
-          padding: 120px 48px;
-        }
         .gallery-grid {
-          columns: 3 300px;
-          gap: 16px;
+          columns: 3 320px;
+          column-gap: 2rem;
         }
         .gallery-item {
           break-inside: avoid;
-          margin-bottom: 16px;
-          overflow: hidden;
-          cursor: pointer;
+          margin-bottom: 2rem;
           position: relative;
         }
-        @media (max-width: 768px) {
-          .gallery-section { padding: 80px 16px; }
-          .gallery-grid { columns: 2; gap: 10px; }
-          .gallery-item { margin-bottom: 10px; }
+        .gallery-overlay {
+          position: absolute;
+          inset: 0;
+          background: rgba(10,9,8,0.2);
+          opacity: 0;
+          transition: opacity 0.5s ease;
+          pointer-events: none;
         }
-        @media (max-width: 480px) {
-          .gallery-grid { columns: 1; }
+        .gallery-item:hover .gallery-overlay {
+          opacity: 1;
+        }
+        @media (max-width: 768px) {
+          .gallery-grid { columns: 2 150px; column-gap: 1rem; }
+          .gallery-item { margin-bottom: 1rem; }
         }
       `}</style>
     </section>

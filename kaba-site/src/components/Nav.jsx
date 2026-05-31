@@ -1,9 +1,9 @@
-import { useState, useEffect, useContext, useRef } from "react";
-import { THEME as t } from "../theme";
+import { useState, useContext, useEffect } from "react";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { LanguageContext, T } from "../i18n";
 import Logo from "./Logo";
 
-const SECTIONS = ["hero", "about", "gallery", "how-it-works", "order"];
+const SECTIONS = ["hero", "about", "new-arrivals", "gallery", "order"];
 
 function scrollToSection(id) {
   const el = document.getElementById(id);
@@ -14,22 +14,24 @@ function scrollToSection(id) {
 }
 
 export default function Nav() {
+  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [atTop, setAtTop] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang, setLang } = useContext(LanguageContext);
   const tx = T[lang].nav;
-  const observerRef = useRef(null);
+  
+  const { scrollY } = useScroll();
 
-  useEffect(() => {
-    const handler = () => {
-      const y = window.scrollY;
-      setScrolled(y > 60);
-      setAtTop(y < window.innerHeight - 80);
-    };
-    window.addEventListener("scroll", handler);
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious();
+    if (latest > 100 && latest > previous) {
+      setHidden(true);
+      setMenuOpen(false);
+    } else {
+      setHidden(false);
+    }
+    setScrolled(latest > 50);
+  });
 
   // Close menu on scroll
   useEffect(() => {
@@ -38,31 +40,10 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", handler);
   }, [menuOpen]);
 
-  // Keep URL in sync as user scrolls
-  useEffect(() => {
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            const path = id === "hero" ? "/" : `/${id}`;
-            history.replaceState(null, "", path);
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-    SECTIONS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observerRef.current.observe(el);
-    });
-    return () => observerRef.current?.disconnect();
-  }, []);
-
   const links = [
     { label: tx.about, id: "about" },
+    { label: tx.newArrivals, id: "new-arrivals" },
     { label: tx.gallery, id: "gallery" },
-    { label: tx.howItWorks, id: "how-it-works" },
     { label: tx.order, id: "order" },
   ];
 
@@ -71,122 +52,138 @@ export default function Nav() {
     setMenuOpen(false);
   };
 
-  const onDark = !scrolled && !menuOpen;
-
-  const linkStyle = {
-    fontFamily: "Jost, sans-serif",
-    fontSize: 11,
-    fontWeight: 400,
-    letterSpacing: "0.22em",
-    textTransform: "uppercase",
-    color: onDark ? "rgba(240,228,208,0.75)" : t.textLight,
-    textDecoration: "none",
-    transition: "color 0.3s",
+  const navVariants = {
+    visible: { y: 0, opacity: 1 },
+    hidden: { y: "-100%", opacity: 0 }
   };
 
   return (
     <>
-      <nav style={{
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-        background: scrolled || menuOpen ? t.navBg : "transparent",
-        backdropFilter: scrolled || menuOpen ? "blur(16px)" : "none",
-        borderBottom: scrolled || menuOpen ? `1px solid ${t.surfaceBorder}60` : "none",
-        transition: "all 0.4s ease",
-        padding: "0 24px",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        height: 72,
-      }}>
-        <a href="/" onClick={e => { e.preventDefault(); handleNavClick("hero"); }} style={{ textDecoration: "none" }}>
+      <motion.nav 
+        variants={navVariants}
+        animate={hidden ? "hidden" : "visible"}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
+        className={scrolled || menuOpen ? "glass" : ""}
+        style={{
+          position: "fixed",
+          top: 0, left: 0, right: 0,
+          zIndex: 100,
+          padding: "0 2rem",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          height: "80px",
+          transition: "background-color 0.3s ease",
+        }}
+      >
+        <a href="/" onClick={e => { e.preventDefault(); handleNavClick("hero"); }} className="no-underline">
           <Logo />
         </a>
 
         {/* Desktop links */}
-        <div className="nav-desktop" style={{ display: "flex", gap: 40, alignItems: "center" }}>
+        <div className="nav-desktop" style={{ display: "flex", gap: "3rem", alignItems: "center" }}>
           {links.map(l => (
             <a
               key={l.id}
               href={`/${l.id}`}
               onClick={e => { e.preventDefault(); handleNavClick(l.id); }}
-              style={linkStyle}
-              onMouseEnter={e => e.target.style.color = t.gold}
-              onMouseLeave={e => e.target.style.color = onDark ? "rgba(240,228,208,0.75)" : t.textLight}
-            >{l.label}</a>
+              className="subheading-tracked no-underline"
+              style={{
+                color: "var(--color-text)",
+                transition: "color 0.3s ease",
+              }}
+              onMouseEnter={e => e.target.style.color = "var(--color-gold)"}
+              onMouseLeave={e => e.target.style.color = "var(--color-text)"}
+            >
+              {l.label}
+            </a>
           ))}
 
-          <div style={{ display: "flex", border: `1px solid ${t.surfaceBorder}` }}>
+          <div style={{ display: "flex", border: `1px solid var(--color-surface-border)` }}>
             {["en", "fr"].map(code => (
               <button key={code} onClick={() => setLang(code)} style={{
-                fontFamily: "Jost, sans-serif", fontSize: 11, letterSpacing: "0.15em",
+                fontFamily: "var(--font-sans)", fontSize: "10px", letterSpacing: "0.15em",
                 textTransform: "uppercase", padding: "6px 14px", cursor: "pointer",
-                border: "none", background: lang === code ? t.gold : "transparent",
-                color: lang === code ? "#fff" : t.textMuted, transition: "all 0.2s",
+                border: "none", background: lang === code ? "var(--color-gold)" : "transparent",
+                color: lang === code ? "var(--color-bg)" : "var(--color-text-muted)", transition: "all 0.2s",
               }}>{code}</button>
             ))}
           </div>
 
           <a href="/order" onClick={e => { e.preventDefault(); handleNavClick("order"); }}
-            style={{ fontFamily: "Jost, sans-serif", fontSize: 11, letterSpacing: "0.25em",
-              textTransform: "uppercase", color: "#fff", background: t.gold,
-              padding: "10px 24px", textDecoration: "none", transition: "opacity 0.2s" }}
+            className="subheading-tracked no-underline"
+            style={{
+              color: "var(--color-bg)",
+              background: "var(--color-gold)",
+              padding: "12px 28px",
+              transition: "transform 0.2s ease, opacity 0.2s ease",
+              display: "inline-block"
+            }}
             onMouseEnter={e => e.target.style.opacity = "0.85"}
             onMouseLeave={e => e.target.style.opacity = "1"}
-          >{tx.orderNow}</a>
+          >
+            {tx.orderNow}
+          </a>
         </div>
 
-        {/* Mobile: lang toggle + hamburger */}
-        <div className="nav-mobile" style={{ display: "none", alignItems: "center", gap: 16 }}>
-          <div style={{ display: "flex", border: `1px solid ${t.surfaceBorder}` }}>
+        {/* Mobile toggles */}
+        <div className="nav-mobile" style={{ display: "none", alignItems: "center", gap: "1rem" }}>
+          <div style={{ display: "flex", border: `1px solid var(--color-surface-border)` }}>
             {["en", "fr"].map(code => (
               <button key={code} onClick={() => setLang(code)} style={{
-                fontFamily: "Jost, sans-serif", fontSize: 11, letterSpacing: "0.15em",
+                fontFamily: "var(--font-sans)", fontSize: "10px", letterSpacing: "0.15em",
                 textTransform: "uppercase", padding: "5px 12px", cursor: "pointer",
-                border: "none", background: lang === code ? t.gold : "transparent",
-                color: lang === code ? "#fff" : t.textMuted, transition: "all 0.2s",
+                border: "none", background: lang === code ? "var(--color-gold)" : "transparent",
+                color: lang === code ? "var(--color-bg)" : "var(--color-text-muted)", transition: "all 0.2s",
               }}>{code}</button>
             ))}
           </div>
 
           <button
             onClick={() => setMenuOpen(o => !o)}
-            style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", flexDirection: "column", gap: 5 }}
+            style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", flexDirection: "column", gap: "5px" }}
             aria-label="Toggle menu"
           >
-            <span style={{ display: "block", width: 24, height: 1, background: t.textLight, transition: "all 0.3s", transform: menuOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
-            <span style={{ display: "block", width: 24, height: 1, background: t.textLight, transition: "all 0.3s", opacity: menuOpen ? 0 : 1 }} />
-            <span style={{ display: "block", width: 24, height: 1, background: t.textLight, transition: "all 0.3s", transform: menuOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
+            <span style={{ display: "block", width: "24px", height: "1px", background: "var(--color-text)", transition: "all 0.3s", transform: menuOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
+            <span style={{ display: "block", width: "24px", height: "1px", background: "var(--color-text)", transition: "all 0.3s", opacity: menuOpen ? 0 : 1 }} />
+            <span style={{ display: "block", width: "24px", height: "1px", background: "var(--color-text)", transition: "all 0.3s", transform: menuOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Mobile drawer */}
       <div className="nav-mobile" style={{
         display: "none",
-        position: "fixed", top: 72, left: 0, right: 0, zIndex: 99,
-        background: t.navBg, backdropFilter: "blur(12px)",
-        borderBottom: `1px solid ${t.surfaceBorder}40`,
-        flexDirection: "column", alignItems: "center", gap: 0,
+        position: "fixed", top: "80px", left: 0, right: 0, zIndex: 99,
+        background: "var(--color-bg)",
+        borderBottom: `1px solid var(--color-surface-border)`,
+        flexDirection: "column", alignItems: "center",
         overflow: "hidden",
-        maxHeight: menuOpen ? 400 : 0,
-        transition: "max-height 0.4s ease",
+        maxHeight: menuOpen ? "400px" : "0",
+        transition: "max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
       }}>
         {links.map(l => (
           <a key={l.id} href={`/${l.id}`}
             onClick={e => { e.preventDefault(); handleNavClick(l.id); }}
-            style={{ ...linkStyle, padding: "18px 0", width: "100%", textAlign: "center",
-              borderBottom: `1px solid ${t.surfaceBorder}20` }}
-            onMouseEnter={e => e.target.style.color = t.gold}
-            onMouseLeave={e => e.target.style.color = t.textLight}
+            className="subheading-tracked no-underline"
+            style={{
+              padding: "20px 0", width: "100%", textAlign: "center",
+              borderBottom: `1px solid var(--color-surface-border)`,
+              color: "var(--color-text)"
+            }}
           >{l.label}</a>
         ))}
         <a href="/order" onClick={e => { e.preventDefault(); handleNavClick("order"); }}
-          style={{ fontFamily: "Jost, sans-serif", fontSize: 12, letterSpacing: "0.25em",
-            textTransform: "uppercase", color: "#fff", background: t.gold,
-            padding: "16px 40px", textDecoration: "none", margin: "24px 0" }}
+          className="subheading-tracked no-underline"
+          style={{
+             color: "var(--color-bg)", background: "var(--color-gold)",
+             padding: "16px 40px", margin: "24px 0"
+          }}
         >{tx.orderNow}</a>
       </div>
 
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
           .nav-desktop { display: none !important; }
           .nav-mobile  { display: flex !important; }
         }

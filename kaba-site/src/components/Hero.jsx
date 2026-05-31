@@ -1,147 +1,162 @@
-import { useContext } from "react";
-import { THEME as t } from "../theme";
+import { useContext, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { LanguageContext, T } from "../i18n";
-import GoldDivider from "./GoldDivider";
-
-const MOROCCAN_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 0 L56 28 L28 56 L0 28 Z' stroke='rgba(196,154,60,0.07)' stroke-width='0.5' fill='none'/%3E%3Cpath d='M28 10 L46 28 L28 46 L10 28 Z' stroke='rgba(196,154,60,0.05)' stroke-width='0.5' fill='none'/%3E%3C/svg%3E")`;
 
 export default function Hero() {
   const { lang } = useContext(LanguageContext);
   const tx = T[lang].hero;
+  const ref = useRef(null);
+  
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+
+  const yBg = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  const yText = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
-    <section id="hero" style={{
-      minHeight: "100vh",
-      background: t.bgDark,
-      position: "relative",
-      display: "flex",
-      overflow: "hidden",
-    }}>
-      {/* Moroccan diamond texture */}
-      <div style={{ position: "absolute", inset: 0, backgroundImage: MOROCCAN_PATTERN, pointerEvents: "none" }} />
-
-      {/* Left: editorial text */}
-      <div style={{
-        position: "relative", zIndex: 2,
-        width: "52%",
+    <section 
+      ref={ref}
+      id="hero" 
+      style={{
+        minHeight: "100vh",
+        position: "relative",
         display: "flex",
         alignItems: "center",
-        padding: "140px 72px 100px 72px",
-      }}>
-        <div style={{ width: "100%" }}>
-          <p style={{
-            fontFamily: "Jost, sans-serif", fontSize: 10,
-            letterSpacing: "0.55em", textTransform: "uppercase",
-            color: t.gold, marginBottom: 32,
-          }}>{tx.tagline}</p>
-
-          <h1 style={{
-            fontFamily: "Cormorant Garamond, serif",
-            fontSize: "clamp(88px, 11vw, 148px)",
-            fontWeight: 200,
-            color: t.textOnDark,
-            lineHeight: 0.88,
-            letterSpacing: "0.02em",
-            marginBottom: 20,
-          }}>KABA</h1>
-
-          <p style={{
-            fontFamily: "Cormorant Garamond, serif",
-            fontSize: "clamp(20px, 2.5vw, 30px)",
-            fontWeight: 300,
-            fontStyle: "italic",
-            color: t.gold,
-            letterSpacing: "0.22em",
-            marginBottom: 36,
-          }}>Collection</p>
-
-          <GoldDivider light />
-
-          <p style={{
-            fontFamily: "Jost, sans-serif", fontSize: 14,
-            fontWeight: 300, color: t.textMutedOnDark,
-            lineHeight: 1.9, maxWidth: 380,
-            margin: "32px 0 48px",
-          }}>
-            {tx.subtitle.split("\n").map((line, i) => <span key={i}>{line}{i === 0 && <br />}</span>)}
-          </p>
-
-          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <a href="/order"
-              onClick={e => { e.preventDefault(); document.getElementById("order").scrollIntoView({ behavior: "smooth" }); history.pushState(null, "", "/order"); }}
-              style={{
-                fontFamily: "Jost, sans-serif", fontSize: 11,
-                letterSpacing: "0.3em", textTransform: "uppercase",
-                color: t.bgDark, background: t.gold,
-                padding: "15px 40px", textDecoration: "none",
-                transition: "opacity 0.2s", display: "inline-block",
-              }}
-              onMouseEnter={e => e.target.style.opacity = "0.85"}
-              onMouseLeave={e => e.target.style.opacity = "1"}
-            >{tx.cta}</a>
-            <a href="/about"
-              onClick={e => { e.preventDefault(); document.getElementById("about").scrollIntoView({ behavior: "smooth" }); history.pushState(null, "", "/about"); }}
-              style={{
-                fontFamily: "Jost, sans-serif", fontSize: 11,
-                letterSpacing: "0.3em", textTransform: "uppercase",
-                color: t.textOnDark, border: "1px solid rgba(240,228,208,0.25)",
-                padding: "15px 40px", textDecoration: "none",
-                transition: "border-color 0.2s", display: "inline-block",
-              }}
-              onMouseEnter={e => e.target.style.borderColor = t.gold}
-              onMouseLeave={e => e.target.style.borderColor = "rgba(240,228,208,0.25)"}
-            >{tx.story}</a>
-          </div>
-        </div>
-      </div>
-
-      {/* Right: full-height photo with diagonal clip */}
-      <div style={{
-        position: "absolute",
-        right: 0, top: 0, bottom: 0,
-        width: "52%",
-        clipPath: "polygon(12% 0, 100% 0, 100% 100%, 0% 100%)",
-      }}>
+        justifyContent: "center",
+        overflow: "hidden",
+        backgroundColor: "var(--color-bg)",
+      }}
+    >
+      {/* Background Parallax Image */}
+      <motion.div 
+        style={{
+          position: "absolute",
+          top: "-10%",
+          left: 0,
+          right: 0,
+          bottom: "-10%",
+          y: yBg,
+        }}
+      >
+        <img
+          src="/uploads/hero-bag@1600.jpg"
+          srcSet="/uploads/hero-bag@1600.jpg 1600w, /uploads/hero-bag@2x.jpg 2560w"
+          sizes="100vw"
+          alt="Kaba Collection Hero"
+          fetchpriority="high"
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "50% 30%",
+          }}
+        />
+        {/* Deep sophisticated gradient overlay for mood */}
         <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: `url(/uploads/9740f11f-a635-42fb-8d6f-a86f76f89e05.jpg)`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
+          position: "absolute", 
+          inset: 0,
+          background: "linear-gradient(180deg, rgba(10,9,8,0.2) 0%, rgba(10,9,8,0.85) 100%)",
         }} />
-        {/* Blend edge */}
-        <div style={{
-          position: "absolute", inset: 0,
-          background: `linear-gradient(to right, ${t.bgDark} 0%, transparent 25%)`,
-        }} />
-        {/* Subtle dark overlay */}
-        <div style={{ position: "absolute", inset: 0, background: "rgba(12,8,6,0.25)" }} />
-      </div>
+      </motion.div>
 
-      {/* Scroll indicator */}
-      <div style={{
-        position: "absolute", bottom: 40, left: 72,
-        display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10,
-        animation: "heroScroll 2.4s ease infinite",
-      }}>
-        <div style={{ width: 1, height: 48, background: `linear-gradient(to bottom, ${t.gold}, transparent)` }} />
-        <p style={{
-          fontFamily: "Jost", fontSize: 9,
-          letterSpacing: "0.4em", textTransform: "uppercase",
-          color: t.gold, writingMode: "vertical-rl",
-          textOrientation: "mixed", transform: "rotate(180deg)",
-        }}>{tx.scroll}</p>
-      </div>
+      {/* Main Content */}
+      <motion.div 
+        style={{
+          position: "relative",
+          zIndex: 10,
+          y: yText,
+          opacity,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          textAlign: "center",
+          padding: "0 2rem",
+          marginTop: "10vh",
+        }}
+      >
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
+          className="subheading-tracked"
+          style={{ marginBottom: "2rem" }}
+        >
+          {tx.tagline}
+        </motion.p>
 
-      <style>{`
-        @keyframes heroScroll {
-          0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)}
-        }
-        @media(max-width:768px){
-          #hero { flex-direction: column; }
-          #hero > div:first-of-type { width:100% !important; padding: 120px 28px 80px !important; }
-          #hero > div[style*="position: absolute"][style*="right: 0"] { display:none; }
-        }
-      `}</style>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <img
+            src="/uploads/kaba-logo.png"
+            srcSet="/uploads/kaba-logo.png 854w, /uploads/kaba-logo@2x.png 2400w"
+            sizes="(max-width: 768px) 70vw, 400px"
+            alt="Kaba Collection"
+            style={{
+              width: "clamp(240px, 35vw, 480px)",
+              height: "auto",
+              filter: "drop-shadow(0 10px 30px rgba(0,0,0,0.5))",
+            }}
+          />
+        </motion.div>
+
+        <motion.div 
+          initial={{ opacity: 0, width: 0 }}
+          animate={{ opacity: 1, width: "60px" }}
+          transition={{ duration: 1, delay: 1, ease: "easeInOut" }}
+          style={{
+            height: "1px",
+            background: "var(--color-gold)",
+            margin: "3rem auto",
+          }}
+        />
+
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.2, ease: "easeOut" }}
+          className="text-body"
+          style={{
+            maxWidth: "500px",
+            fontSize: "1.1rem",
+            color: "var(--color-text)",
+            textShadow: "0 2px 10px rgba(0,0,0,0.5)",
+          }}
+        >
+          {tx.subtitle.split("\n").map((line, i) => <span key={i}>{line}{i === 0 && <br />}</span>)}
+        </motion.p>
+      </motion.div>
+
+      {/* Scroll Indicator */}
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2, duration: 1 }}
+        style={{
+          position: "absolute",
+          bottom: "3rem",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "1rem",
+        }}
+      >
+        <p className="subheading-tracked" style={{ fontSize: "0.6rem" }}>{tx.scroll}</p>
+        <motion.div 
+          animate={{ y: [0, 10, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          style={{
+            width: "1px",
+            height: "60px",
+            background: "linear-gradient(to bottom, var(--color-gold), transparent)",
+          }}
+        />
+      </motion.div>
     </section>
   );
 }
