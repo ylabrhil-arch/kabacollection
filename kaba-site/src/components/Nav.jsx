@@ -3,7 +3,7 @@ import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { LanguageContext, T } from "../i18n";
 import Logo from "./Logo";
 
-const SECTIONS = ["hero", "about", "new-arrivals", "gallery", "order"];
+const SECTIONS = ["hero", "about", "new-arrivals", "gallery"];
 
 function scrollToSection(id) {
   const el = document.getElementById(id);
@@ -15,11 +15,10 @@ function scrollToSection(id) {
 
 export default function Nav() {
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang, setLang } = useContext(LanguageContext);
   const tx = T[lang].nav;
-  
+
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
@@ -30,7 +29,6 @@ export default function Nav() {
     } else {
       setHidden(false);
     }
-    setScrolled(latest > 50);
   });
 
   // Close menu on scroll
@@ -44,7 +42,6 @@ export default function Nav() {
     { label: tx.about, id: "about" },
     { label: tx.newArrivals, id: "new-arrivals" },
     { label: tx.gallery, id: "gallery" },
-    { label: tx.order, id: "order" },
   ];
 
   const handleNavClick = (id) => {
@@ -58,22 +55,18 @@ export default function Nav() {
   };
 
   return (
-    <>
-      <motion.nav 
+    <div style={{ position: "sticky", top: 0, zIndex: 100 }}>
+      <motion.nav
         variants={navVariants}
         animate={hidden ? "hidden" : "visible"}
         transition={{ duration: 0.35, ease: "easeInOut" }}
-        className={scrolled || menuOpen ? "glass" : ""}
+        className="glass"
         style={{
-          position: "fixed",
-          top: 0, left: 0, right: 0,
-          zIndex: 100,
           padding: "0 2rem",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           height: "80px",
-          transition: "background-color 0.3s ease",
         }}
       >
         <a href="/" onClick={e => { e.preventDefault(); handleNavClick("hero"); }} className="no-underline">
@@ -87,54 +80,51 @@ export default function Nav() {
               key={l.id}
               href={`/${l.id}`}
               onClick={e => { e.preventDefault(); handleNavClick(l.id); }}
-              className="subheading-tracked no-underline"
+              className="no-underline"
               style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: "0.9rem",
                 color: "var(--color-text)",
                 transition: "color 0.3s ease",
               }}
-              onMouseEnter={e => e.target.style.color = "var(--color-gold)"}
+              onMouseEnter={e => e.target.style.color = "var(--color-text-muted)"}
               onMouseLeave={e => e.target.style.color = "var(--color-text)"}
             >
               {l.label}
             </a>
           ))}
 
-          <div style={{ display: "flex", border: `1px solid var(--color-surface-border)` }}>
+          <div style={{ display: "flex", border: `1px solid var(--color-surface-border)`, borderRadius: "999px", overflow: "hidden" }}>
             {["en", "fr"].map(code => (
               <button key={code} onClick={() => setLang(code)} style={{
-                fontFamily: "var(--font-sans)", fontSize: "10px", letterSpacing: "0.15em",
+                fontFamily: "var(--font-sans)", fontSize: "10px", letterSpacing: "0.1em",
                 textTransform: "uppercase", padding: "6px 14px", cursor: "pointer",
-                border: "none", background: lang === code ? "var(--color-gold)" : "transparent",
-                color: lang === code ? "var(--color-bg)" : "var(--color-text-muted)", transition: "all 0.2s",
+                border: "none", background: lang === code ? "var(--color-accent)" : "transparent",
+                color: "var(--color-text)", transition: "all 0.2s",
               }}>{code}</button>
             ))}
           </div>
 
-          <a href="/order" onClick={e => { e.preventDefault(); handleNavClick("order"); }}
-            className="subheading-tracked no-underline"
-            style={{
-              color: "var(--color-bg)",
-              background: "var(--color-gold)",
-              padding: "12px 28px",
-              transition: "transform 0.2s ease, opacity 0.2s ease",
-              display: "inline-block"
-            }}
-            onMouseEnter={e => e.target.style.opacity = "0.85"}
-            onMouseLeave={e => e.target.style.opacity = "1"}
+          <a
+            href="https://wa.me/212619228949"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pill btn-pill-solid"
+            style={{ padding: "10px 24px", fontSize: "0.85rem" }}
           >
-            {tx.orderNow}
+            WhatsApp
           </a>
         </div>
 
         {/* Mobile toggles */}
         <div className="nav-mobile" style={{ display: "none", alignItems: "center", gap: "1rem" }}>
-          <div style={{ display: "flex", border: `1px solid var(--color-surface-border)` }}>
+          <div style={{ display: "flex", border: `1px solid var(--color-surface-border)`, borderRadius: "999px", overflow: "hidden" }}>
             {["en", "fr"].map(code => (
               <button key={code} onClick={() => setLang(code)} style={{
-                fontFamily: "var(--font-sans)", fontSize: "10px", letterSpacing: "0.15em",
+                fontFamily: "var(--font-sans)", fontSize: "10px", letterSpacing: "0.1em",
                 textTransform: "uppercase", padding: "5px 12px", cursor: "pointer",
-                border: "none", background: lang === code ? "var(--color-gold)" : "transparent",
-                color: lang === code ? "var(--color-bg)" : "var(--color-text-muted)", transition: "all 0.2s",
+                border: "none", background: lang === code ? "var(--color-accent)" : "transparent",
+                color: "var(--color-text)", transition: "all 0.2s",
               }}>{code}</button>
             ))}
           </div>
@@ -154,7 +144,7 @@ export default function Nav() {
       {/* Mobile drawer */}
       <div className="nav-mobile" style={{
         display: "none",
-        position: "fixed", top: "80px", left: 0, right: 0, zIndex: 99,
+        position: "absolute", top: "80px", left: 0, right: 0,
         background: "var(--color-bg)",
         borderBottom: `1px solid var(--color-surface-border)`,
         flexDirection: "column", alignItems: "center",
@@ -165,21 +155,24 @@ export default function Nav() {
         {links.map(l => (
           <a key={l.id} href={`/${l.id}`}
             onClick={e => { e.preventDefault(); handleNavClick(l.id); }}
-            className="subheading-tracked no-underline"
+            className="no-underline"
             style={{
               padding: "20px 0", width: "100%", textAlign: "center",
               borderBottom: `1px solid var(--color-surface-border)`,
+              fontFamily: "var(--font-sans)", fontSize: "0.9rem",
               color: "var(--color-text)"
             }}
           >{l.label}</a>
         ))}
-        <a href="/order" onClick={e => { e.preventDefault(); handleNavClick("order"); }}
-          className="subheading-tracked no-underline"
-          style={{
-             color: "var(--color-bg)", background: "var(--color-gold)",
-             padding: "16px 40px", margin: "24px 0"
-          }}
-        >{tx.orderNow}</a>
+        <a
+          href="https://wa.me/212619228949"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-pill btn-pill-solid"
+          style={{ margin: "24px 0" }}
+        >
+          WhatsApp
+        </a>
       </div>
 
       <style>{`
@@ -188,6 +181,6 @@ export default function Nav() {
           .nav-mobile  { display: flex !important; }
         }
       `}</style>
-    </>
+    </div>
   );
 }

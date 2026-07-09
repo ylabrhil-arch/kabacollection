@@ -7,7 +7,7 @@ export default function Logo({ size = 1 }) {
         fontFamily: "Cormorant Garamond, serif",
         fontSize: `${28 * size}px`,
         fontWeight: 600,
-        color: t.gold,
+        color: t.text,
         letterSpacing: "0.12em",
         lineHeight: 1,
       }}>KABA</div>

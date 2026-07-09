@@ -1,14 +1,17 @@
 import { useContext } from "react";
 import { motion } from "framer-motion";
+import { MessageCircle } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 
 export default function NewArrivals() {
   const { lang } = useContext(LanguageContext);
   const tx = T[lang].arrivals;
 
-  const goToOrder = () => {
-    document.getElementById("order")?.scrollIntoView({ behavior: "smooth" });
-    history.pushState(null, "", "/order");
+  const whatsappLink = (itemName) => {
+    const text = itemName
+      ? `Hi! I'm interested in the ${itemName}.`
+      : "Hi! I'd like to request a custom piece.";
+    return `https://wa.me/212619228949?text=${encodeURIComponent(text)}`;
   };
 
   const containerVariants = {
@@ -24,25 +27,26 @@ export default function NewArrivals() {
   return (
     <section id="new-arrivals" style={{
       background: "var(--color-bg)",
-      padding: "150px 0",
+      padding: "110px 0",
       position: "relative",
     }}>
       <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 2rem" }}>
-        
-        <motion.div 
+
+        <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
           variants={containerVariants}
-          style={{ textAlign: "center", marginBottom: "5rem" }}
+          style={{ textAlign: "center", marginBottom: "4rem" }}
         >
-          <motion.p variants={itemVariants} className="subheading-tracked" style={{ marginBottom: "1.5rem" }}>{tx.label}</motion.p>
-          <motion.h2 variants={itemVariants} className="heading-editorial" style={{ fontSize: "clamp(2.5rem, 4vw, 4.5rem)", marginBottom: "1.5rem" }}>{tx.heading}</motion.h2>
-          <motion.div variants={itemVariants} style={{ width: "40px", height: "1px", background: "var(--color-gold)", margin: "0 auto 2rem" }} />
+          <motion.div variants={itemVariants} style={{ marginBottom: "1.25rem" }}>
+            <span className="pill-tag">{tx.label}</span>
+          </motion.div>
+          <motion.h2 variants={itemVariants} className="heading-editorial" style={{ fontSize: "clamp(2.25rem, 4vw, 3.75rem)", marginBottom: "1.25rem" }}>{tx.heading}</motion.h2>
           <motion.p variants={itemVariants} className="text-body" style={{ maxWidth: "600px", margin: "0 auto" }}>{tx.sub}</motion.p>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
@@ -53,37 +57,43 @@ export default function NewArrivals() {
             <motion.a
               key={i}
               variants={itemVariants}
-              href="/order"
-              onClick={e => { e.preventDefault(); goToOrder(); }}
+              href={whatsappLink(item.name)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="na-card no-underline"
             >
               <div className="na-img-wrap img-container">
-                <img src={item.src} alt={item.name} />
+                <img src={item.images[0]} alt={item.name} />
+                {item.images[1] && (
+                  <img src={item.images[1]} alt="" aria-hidden="true" className="na-img-hover" loading="lazy" />
+                )}
                 <span className="na-tag">{item.tag}</span>
               </div>
               <div className="na-meta">
-                <h3 className="na-name">{item.name}</h3>
-                <p className="na-desc">{item.desc}</p>
-                <div className="na-foot">
-                  <span className="na-price">{item.price}</span>
-                  <span className="na-cta">{tx.inquire}</span>
+                <div>
+                  <h3 className="na-name">{item.name}</h3>
+                  <p className="na-price">{item.price}</p>
                 </div>
+                <span className="na-iconbtn" aria-label={tx.inquire}>
+                  <MessageCircle size={20} strokeWidth={1.5} />
+                </span>
               </div>
             </motion.a>
           ))}
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1, delay: 0.5 }}
-          style={{ textAlign: "center", marginTop: "5rem" }}
+          style={{ textAlign: "center", marginTop: "4rem" }}
         >
           <a
-            href="/order"
-            onClick={e => { e.preventDefault(); goToOrder(); }}
-            className="subheading-tracked no-underline na-allbtn"
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pill btn-pill-outline no-underline"
           >
             {tx.viewAll}
           </a>
@@ -93,92 +103,80 @@ export default function NewArrivals() {
       <style>{`
         .na-grid {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 3rem;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 2rem;
+        }
+        .na-img-hover {
+          position: absolute;
+          inset: 0;
+          opacity: 0;
+          transition: opacity 0.45s ease;
+        }
+        .na-card:hover .na-img-hover {
+          opacity: 1;
         }
         .na-card {
           display: block;
-          background: var(--color-surface);
-          border: 1px solid transparent;
-          transition: border-color 0.4s ease;
-        }
-        .na-card:hover {
-          border-color: var(--color-surface-border);
         }
         .na-img-wrap {
           aspect-ratio: 3 / 4;
           background: var(--color-bg-alt);
+          border-radius: 14px;
         }
         .na-tag {
           position: absolute;
           top: 1rem; left: 1rem;
           font-family: var(--font-sans);
-          font-size: 0.6rem;
-          letter-spacing: 0.35em;
+          font-size: 0.7rem;
+          font-weight: 500;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: var(--color-bg);
-          background: var(--color-gold);
-          padding: 6px 12px;
+          color: var(--color-text);
+          background: var(--color-accent);
+          padding: 6px 14px;
+          border-radius: 999px;
           z-index: 10;
         }
         .na-meta {
-          padding: 2rem;
-        }
-        .na-name {
-          font-family: var(--font-serif);
-          font-size: 1.75rem;
-          font-weight: 300;
-          color: var(--color-text);
-          margin-bottom: 0.5rem;
-        }
-        .na-desc {
-          font-family: var(--font-sans);
-          font-size: 0.85rem;
-          color: var(--color-text-muted);
-          line-height: 1.7;
-          margin-bottom: 2rem;
-          min-height: 3rem;
-        }
-        .na-foot {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding-top: 1rem;
-          border-top: 1px solid var(--color-surface-border);
+          gap: 1rem;
+          padding: 1.25rem 0.25rem 0;
+        }
+        .na-name {
+          font-family: var(--font-sans);
+          font-size: 1.05rem;
+          font-weight: 500;
+          color: var(--color-text);
+          margin-bottom: 0.25rem;
         }
         .na-price {
-          font-family: var(--font-serif);
-          font-size: 1.25rem;
-          color: var(--color-gold);
-        }
-        .na-cta {
           font-family: var(--font-sans);
-          font-size: 0.65rem;
-          letter-spacing: 0.25em;
-          text-transform: uppercase;
+          font-size: 0.9rem;
           color: var(--color-text-muted);
-          transition: color 0.3s, transform 0.3s;
         }
-        .na-card:hover .na-cta {
-          color: var(--color-gold);
-          transform: translateX(5px);
+        .na-iconbtn {
+          flex-shrink: 0;
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          border: 1px solid var(--color-text);
+          color: var(--color-text);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.25s ease, color 0.25s ease;
         }
-        .na-allbtn {
-          display: inline-block;
-          border: 1px solid var(--color-gold);
-          padding: 16px 44px;
-          transition: background 0.3s, color 0.3s;
+        .na-card:hover .na-iconbtn {
+          background: var(--color-accent);
+          border-color: var(--color-accent);
         }
-        .na-allbtn:hover {
-          background: var(--color-gold);
-          color: var(--color-bg);
-        }
-        @media (max-width: 1024px) {
+        @media (max-width: 1200px) {
           .na-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
         }
-        @media (max-width: 768px) {
+        @media (max-width: 640px) {
           .na-grid { grid-template-columns: 1fr; gap: 2rem; }
-          .na-meta { padding: 1.5rem; }
         }
       `}</style>
     </section>

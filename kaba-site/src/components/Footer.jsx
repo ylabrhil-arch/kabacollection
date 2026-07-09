@@ -1,62 +1,159 @@
 import { useContext } from "react";
-import { THEME as t } from "../theme";
+import { Phone, MapPin } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
-import GoldDivider from "./GoldDivider";
+
+function InstagramIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth" });
+  history.pushState(null, "", id === "hero" ? "/" : `/${id}`);
+}
 
 export default function Footer() {
   const { lang } = useContext(LanguageContext);
   const tx = T[lang].footer;
+  const nav = T[lang].nav;
+
+  const exploreLinks = [
+    { label: nav.about, id: "about" },
+    { label: nav.newArrivals, id: "new-arrivals" },
+    { label: nav.gallery, id: "gallery" },
+  ];
+
+  const linkStyle = {
+    fontFamily: "var(--font-sans)",
+    fontSize: "0.9rem",
+    color: "var(--color-text-muted)",
+    textDecoration: "none",
+    transition: "color 0.2s ease",
+    display: "block",
+    marginBottom: "14px",
+  };
+
+  const colHeadStyle = {
+    fontFamily: "var(--font-sans)",
+    fontSize: "1rem",
+    fontWeight: 500,
+    color: "var(--color-text)",
+    marginBottom: "20px",
+  };
 
   return (
-    <footer style={{ background: t.bgDark, borderTop: `1px solid rgba(196,154,60,0.15)` }}>
-      {/* Main footer body */}
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "72px 48px 48px", display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 48, alignItems: "start" }}>
+    <footer style={{ background: "var(--color-bg)", borderTop: "1px solid var(--color-surface-border)" }}>
+      <div className="footer-grid" style={{
+        maxWidth: "1400px",
+        margin: "0 auto",
+        padding: "72px 2rem 56px",
+        display: "grid",
+        gridTemplateColumns: "1.4fr 1fr 1fr",
+        gap: "3rem",
+        alignItems: "start",
+      }}>
 
-        {/* Left: brand */}
+        {/* Brand */}
         <div>
-          <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 32, fontWeight: 200, color: t.textOnDark, letterSpacing: "0.15em", lineHeight: 1 }}>KABA</div>
-          <div style={{ fontFamily: "Jost, sans-serif", fontSize: 9, fontWeight: 300, color: t.gold, letterSpacing: "0.4em", textTransform: "uppercase", marginTop: 4, marginBottom: 20 }}>Collection</div>
-          <p style={{ fontFamily: "Jost", fontSize: 12, fontWeight: 300, color: t.textMutedOnDark, lineHeight: 1.8, maxWidth: 220 }}>
-            Bespoke fashion made to order, crafted in Morocco with intention.
+          <div style={{ fontFamily: "var(--font-serif)", fontSize: 34, fontWeight: 600, color: "var(--color-text)", letterSpacing: "0.1em", lineHeight: 1 }}>KABA</div>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 10, fontWeight: 400, color: "var(--color-text-muted)", letterSpacing: "0.4em", textTransform: "uppercase", marginTop: 4, marginBottom: 20 }}>Collection</div>
+          <p className="text-body" style={{ fontSize: "0.9rem", maxWidth: 280, marginBottom: 24 }}>
+            {tx.blurb}
           </p>
+          <div style={{ display: "flex", gap: "12px" }}>
+            <a href="https://instagram.com/kaba__collection" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+              className="footer-social">
+              <InstagramIcon size={18} />
+            </a>
+            <a href="https://wa.me/212619228949" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
+              className="footer-social">
+              <Phone size={18} strokeWidth={1.5} />
+            </a>
+          </div>
         </div>
 
-        {/* Center: divider + copyright */}
-        <div style={{ textAlign: "center", paddingTop: 8 }}>
-          <GoldDivider light />
-          <p style={{ fontFamily: "Jost", fontSize: 10, color: t.textMutedOnDark, marginTop: 20, letterSpacing: "0.12em" }}>
-            {tx.copy.replace("2024", new Date().getFullYear())}
-          </p>
+        {/* Explore */}
+        <div>
+          <div style={colHeadStyle}>{tx.colExplore}</div>
+          {exploreLinks.map(l => (
+            <a
+              key={l.id}
+              href={`/${l.id}`}
+              onClick={e => { e.preventDefault(); scrollToSection(l.id); }}
+              style={linkStyle}
+              onMouseEnter={e => e.target.style.color = "var(--color-text)"}
+              onMouseLeave={e => e.target.style.color = "var(--color-text-muted)"}
+            >{l.label}</a>
+          ))}
         </div>
 
-        {/* Right: social + contact */}
-        <div style={{ textAlign: "right" }}>
-          <a href="https://instagram.com/kaba__collection" target="_blank" rel="noopener noreferrer"
-            style={{ fontFamily: "Cormorant Garamond", fontStyle: "italic", fontSize: 20, color: t.gold, textDecoration: "none", display: "block", marginBottom: 8, transition: "opacity 0.2s" }}
-            onMouseEnter={e => e.target.style.opacity = "0.7"}
-            onMouseLeave={e => e.target.style.opacity = "1"}
-          >@Kaba__Collection</a>
-          <p style={{ fontFamily: "Jost", fontSize: 11, color: t.textMutedOnDark, letterSpacing: "0.1em", marginBottom: 24 }}>www.kabacollection.com</p>
-          <a href="https://wa.me/212619228949" target="_blank" rel="noopener noreferrer"
-            style={{ fontFamily: "Jost", fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: t.bgDark, background: t.gold, padding: "10px 22px", textDecoration: "none", transition: "opacity 0.2s", display: "inline-block" }}
-            onMouseEnter={e => e.target.style.opacity = "0.85"}
-            onMouseLeave={e => e.target.style.opacity = "1"}
-          >WhatsApp Us</a>
+        {/* Get in touch */}
+        <div>
+          <div style={colHeadStyle}>{tx.colContact}</div>
+          <a href="https://wa.me/212619228949" target="_blank" rel="noopener noreferrer" style={{ ...linkStyle, display: "flex", alignItems: "center", gap: 8 }}
+            onMouseEnter={e => e.currentTarget.style.color = "var(--color-text)"}
+            onMouseLeave={e => e.currentTarget.style.color = "var(--color-text-muted)"}
+          >
+            <Phone size={15} strokeWidth={1.5} /> +212 619 228 949
+          </a>
+          <a href="https://instagram.com/kaba__collection" target="_blank" rel="noopener noreferrer" style={{ ...linkStyle, display: "flex", alignItems: "center", gap: 8 }}
+            onMouseEnter={e => e.currentTarget.style.color = "var(--color-text)"}
+            onMouseLeave={e => e.currentTarget.style.color = "var(--color-text-muted)"}
+          >
+            <InstagramIcon size={15} /> @Kaba__Collection
+          </a>
+          <span style={{ ...linkStyle, display: "flex", alignItems: "center", gap: 8, cursor: "default" }}>
+            <MapPin size={15} strokeWidth={1.5} /> {tx.location}
+          </span>
         </div>
       </div>
 
-      {/* Bottom gold line */}
-      <div style={{ height: 2, background: `linear-gradient(to right, transparent, ${t.gold}, transparent)` }} />
+      {/* Bottom bar */}
+      <div style={{ borderTop: "1px solid var(--color-surface-border)" }}>
+        <div style={{
+          maxWidth: "1400px", margin: "0 auto", padding: "24px 2rem",
+          display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem",
+        }}>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+            {tx.copy}
+          </p>
+          <a
+            href="https://instagram.com/kaba__collection"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)", textDecoration: "none" }}
+            onMouseEnter={e => e.target.style.color = "var(--color-text)"}
+            onMouseLeave={e => e.target.style.color = "var(--color-text-muted)"}
+          >
+            @Kaba__Collection
+          </a>
+        </div>
+      </div>
 
       <style>{`
-        @media(max-width: 768px) {
-          footer > div:first-child {
+        .footer-social {
+          width: 40px; height: 40px; border-radius: 50%;
+          border: 1px solid var(--color-surface-border);
+          color: var(--color-text);
+          display: flex; align-items: center; justify-content: center;
+          transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .footer-social:hover {
+          background: var(--color-accent);
+          border-color: var(--color-accent);
+        }
+        @media (max-width: 768px) {
+          .footer-grid {
             grid-template-columns: 1fr !important;
-            text-align: center;
-            padding: 56px 24px 40px !important;
-          }
-          footer > div:first-child > div:last-child {
-            text-align: center !important;
+            gap: 2.5rem !important;
+            padding: 56px 1.5rem 40px !important;
           }
         }
       `}</style>

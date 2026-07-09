@@ -22,7 +22,7 @@ export default function Gallery() {
   return (
     <section id="gallery" style={{
       background: "var(--color-bg-alt)",
-      padding: "150px 0",
+      padding: "110px 0",
     }}>
       <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 2rem" }}>
         
@@ -36,9 +36,10 @@ export default function Gallery() {
           }}
           style={{ textAlign: "center", marginBottom: "5rem" }}
         >
-          <p className="subheading-tracked" style={{ marginBottom: "1.5rem" }}>{tx.label}</p>
-          <h2 className="heading-editorial" style={{ fontSize: "clamp(2rem, 3.5vw, 4rem)", marginBottom: "1.5rem" }}>{tx.heading}</h2>
-          <div style={{ width: "40px", height: "1px", background: "var(--color-gold)", margin: "0 auto" }} />
+          <div style={{ marginBottom: "1.25rem" }}>
+            <span className="pill-tag">{tx.label}</span>
+          </div>
+          <h2 className="heading-editorial" style={{ fontSize: "clamp(2rem, 3.5vw, 3.75rem)" }}>{tx.heading}</h2>
         </motion.div>
 
         <motion.div 
@@ -70,9 +71,9 @@ export default function Gallery() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            style={{ 
-              position: "fixed", inset: 0, 
-              background: "rgba(10,9,8,0.95)", 
+            style={{
+              position: "fixed", inset: 0,
+              background: "rgba(20,16,10,0.95)",
               backdropFilter: "blur(8px)",
               zIndex: 200, 
               display: "flex", alignItems: "center", justifyContent: "center", 
@@ -90,20 +91,20 @@ export default function Gallery() {
             />
             <button 
               onClick={() => setSelected(null)} 
-              style={{ 
-                position: "absolute", top: "2rem", right: "2rem", 
-                background: "transparent", border: "1px solid var(--color-surface-border)", 
-                color: "var(--color-text)", width: "50px", height: "50px", borderRadius: "50%",
+              style={{
+                position: "absolute", top: "2rem", right: "2rem",
+                background: "transparent", border: "1px solid rgba(245,239,227,0.3)",
+                color: "var(--color-text-on-dark)", width: "50px", height: "50px", borderRadius: "50%",
                 cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                 transition: "all 0.3s ease"
               }}
               onMouseEnter={e => {
-                e.currentTarget.style.borderColor = "var(--color-gold)";
-                e.currentTarget.style.color = "var(--color-gold)";
+                e.currentTarget.style.borderColor = "var(--color-accent)";
+                e.currentTarget.style.color = "var(--color-accent)";
               }}
               onMouseLeave={e => {
-                e.currentTarget.style.borderColor = "var(--color-surface-border)";
-                e.currentTarget.style.color = "var(--color-text)";
+                e.currentTarget.style.borderColor = "rgba(245,239,227,0.3)";
+                e.currentTarget.style.color = "var(--color-text-on-dark)";
               }}
             >
               <X size={24} strokeWidth={1} />
@@ -121,6 +122,7 @@ export default function Gallery() {
           break-inside: avoid;
           margin-bottom: 2rem;
           position: relative;
+          border-radius: 14px;
         }
         .gallery-overlay {
           position: absolute;

@@ -23,8 +23,8 @@ export default function About() {
 
   return (
     <section id="about" style={{
-      background: "var(--color-bg-alt)",
-      padding: "150px 0",
+      background: "var(--color-bg)",
+      padding: "110px 0",
       overflow: "hidden"
     }}>
       <div style={{
@@ -45,16 +45,14 @@ export default function About() {
           viewport={{ once: true, margin: "-100px" }}
           style={{ gridColumn: "1 / span 5" }}
         >
-          <motion.p variants={itemVariants} className="subheading-tracked" style={{ marginBottom: "2rem" }}>
-            {tx.label}
-          </motion.p>
-          
-          <motion.h2 variants={itemVariants} className="heading-editorial" style={{ fontSize: "clamp(2.5rem, 4vw, 4rem)", marginBottom: "2rem" }}>
-            {tx.heading1}<br />
-            <em>{tx.heading2}</em>
-          </motion.h2>
+          <motion.div variants={itemVariants} style={{ marginBottom: "1.75rem" }}>
+            <span className="pill-tag">{tx.label}</span>
+          </motion.div>
 
-          <motion.div variants={itemVariants} style={{ width: "40px", height: "1px", background: "var(--color-gold)", marginBottom: "2.5rem" }} />
+          <motion.h2 variants={itemVariants} className="heading-editorial" style={{ fontSize: "clamp(2.25rem, 3.5vw, 3.5rem)", marginBottom: "2rem" }}>
+            {tx.heading1}<br />
+            {tx.heading2}
+          </motion.h2>
 
           <motion.p variants={itemVariants} className="text-body" style={{ marginBottom: "1.5rem" }}>
             {tx.p1}
@@ -67,8 +65,8 @@ export default function About() {
           <motion.div variants={itemVariants} style={{ display: "flex", gap: "3rem" }}>
             {tx.stats.map(([num, label]) => (
               <div key={label}>
-                <div style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", color: "var(--color-gold)", lineHeight: 1 }}>{num}</div>
-                <div className="subheading-tracked" style={{ fontSize: "0.6rem", marginTop: "0.5rem" }}>{label}</div>
+                <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.75rem", color: "var(--color-text)", lineHeight: 1 }}>{num}</div>
+                <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "0.5rem" }}>{label}</div>
               </div>
             ))}
           </motion.div>
@@ -86,15 +84,15 @@ export default function About() {
           style={{ gridColumn: "7 / span 6", position: "relative", height: "100%", minHeight: "600px" }}
           className="about-images-container"
         >
-          <motion.div variants={itemVariants} className="img-container" style={{ position: "absolute", top: "10%", left: 0, width: "60%", aspectRatio: "3/4", zIndex: 2 }}>
+          <motion.div variants={itemVariants} className="img-container" style={{ position: "absolute", top: "10%", left: 0, width: "60%", aspectRatio: "3/4", zIndex: 2, borderRadius: "14px" }}>
             <img src="/uploads/8f9eb975-b270-4903-9b2d-ae943e5c48bd.jpg" alt="label" />
           </motion.div>
           
-          <motion.div variants={itemVariants} className="img-container" style={{ position: "absolute", top: "30%", right: 0, width: "45%", aspectRatio: "1/1", zIndex: 3 }}>
+          <motion.div variants={itemVariants} className="img-container" style={{ position: "absolute", top: "30%", right: 0, width: "45%", aspectRatio: "1/1", zIndex: 3, borderRadius: "14px" }}>
             <img src="/uploads/942b21a0-28b6-4d5a-b821-b8951d1fa410.jpg" alt="box" />
           </motion.div>
           
-          <motion.div variants={itemVariants} className="img-container" style={{ position: "absolute", bottom: "5%", left: "15%", width: "50%", aspectRatio: "4/5", zIndex: 1 }}>
+          <motion.div variants={itemVariants} className="img-container" style={{ position: "absolute", bottom: "5%", left: "15%", width: "50%", aspectRatio: "4/5", zIndex: 1, borderRadius: "14px" }}>
             <img src="/uploads/5059e24b-cd7b-4056-9199-975f8ce932b3.jpg" alt="ribbons" />
           </motion.div>
         </motion.div>
