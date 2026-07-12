@@ -1,18 +1,18 @@
 import { useContext } from "react";
 import { motion } from "framer-motion";
-import { MessageCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
+import { useRouter } from "../router";
+import { useProducts } from "../products";
 
 export default function NewArrivals() {
   const { lang } = useContext(LanguageContext);
+  const { navigate } = useRouter();
   const tx = T[lang].arrivals;
+  const { products } = useProducts(lang);
 
-  const whatsappLink = (itemName) => {
-    const text = itemName
-      ? `Hi! I'm interested in the ${itemName}.`
-      : "Hi! I'd like to request a custom piece.";
-    return `https://wa.me/212619228949?text=${encodeURIComponent(text)}`;
-  };
+  const whatsappLink = () =>
+    `https://wa.me/212619228949?text=${encodeURIComponent("Hi! I'd like to request a custom piece.")}`;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -53,13 +53,12 @@ export default function NewArrivals() {
           variants={containerVariants}
           className="na-grid"
         >
-          {tx.items.map((item, i) => (
+          {products.map((item, i) => (
             <motion.a
               key={i}
               variants={itemVariants}
-              href={whatsappLink(item.name)}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`/product/${item.slug}`}
+              onClick={e => { e.preventDefault(); navigate(`/product/${item.slug}`); }}
               className="na-card no-underline"
             >
               <div className="na-img-wrap img-container">
@@ -75,7 +74,7 @@ export default function NewArrivals() {
                   <p className="na-price">{item.price}</p>
                 </div>
                 <span className="na-iconbtn" aria-label={tx.inquire}>
-                  <MessageCircle size={20} strokeWidth={1.5} />
+                  <ArrowUpRight size={20} strokeWidth={1.5} />
                 </span>
               </div>
             </motion.a>

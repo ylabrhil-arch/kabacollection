@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import AnnouncementBar from "./components/AnnouncementBar";
 import Nav from "./components/Nav";
@@ -9,31 +9,77 @@ import NewArrivals from "./components/NewArrivals";
 import Gallery from "./components/Gallery";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import ProductPage from "./components/ProductPage";
+import CartPage from "./components/CartPage";
+import AdminPage from "./components/AdminPage";
 import { LanguageContext } from "./i18n";
+import { RouterProvider, useRouter } from "./router";
+import { CartProvider } from "./cart";
 import "./App.css";
+
+const HOME_SECTIONS = ["about", "new-arrivals", "gallery"];
+
+function Home() {
+  const { path } = useRouter();
+
+  // Deep links like /new-arrivals land on the right section
+  useEffect(() => {
+    const id = path.slice(1);
+    if (HOME_SECTIONS.includes(id)) {
+      document.getElementById(id)?.scrollIntoView();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <motion.main
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8, ease: "easeInOut" }}
+    >
+      <Hero />
+      <TrustBar />
+      <About />
+      <NewArrivals />
+      <Gallery />
+    </motion.main>
+  );
+}
+
+function Routes() {
+  const { path } = useRouter();
+  const productMatch = path.match(/^\/product\/([\w-]+)\/?$/);
+  const isCart = path === "/cart" || path === "/cart/";
+  const isAdmin = path === "/admin" || path === "/admin/";
+
+  // Admin panel renders standalone, without the storefront chrome
+  if (isAdmin) return <AdminPage />;
+
+  let page = <Home />;
+  if (productMatch) page = <ProductPage slug={productMatch[1]} />;
+  else if (isCart) page = <CartPage />;
+
+  return (
+    <div className="smooth-scroll-container">
+      <AnnouncementBar />
+      <Nav />
+      {page}
+      <Footer />
+      <WhatsAppButton />
+    </div>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState("en");
 
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>
-      <div className="smooth-scroll-container">
-        <AnnouncementBar />
-        <Nav />
-        <motion.main
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-        >
-          <Hero />
-          <TrustBar />
-          <About />
-          <NewArrivals />
-          <Gallery />
-        </motion.main>
-        <Footer />
-        <WhatsAppButton />
-      </div>
+      <RouterProvider>
+        <CartProvider>
+          <Routes />
+        </CartProvider>
+      </RouterProvider>
     </LanguageContext.Provider>
   );
 }

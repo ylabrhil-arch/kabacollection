@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Phone, MapPin } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
+import { useGoToSection } from "../router";
 
 function InstagramIcon({ size = 18 }) {
   return (
@@ -12,15 +13,9 @@ function InstagramIcon({ size = 18 }) {
   );
 }
 
-function scrollToSection(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth" });
-  history.pushState(null, "", id === "hero" ? "/" : `/${id}`);
-}
-
 export default function Footer() {
   const { lang } = useContext(LanguageContext);
+  const goToSection = useGoToSection();
   const tx = T[lang].footer;
   const nav = T[lang].nav;
 
@@ -86,7 +81,7 @@ export default function Footer() {
             <a
               key={l.id}
               href={`/${l.id}`}
-              onClick={e => { e.preventDefault(); scrollToSection(l.id); }}
+              onClick={e => { e.preventDefault(); goToSection(l.id); }}
               style={linkStyle}
               onMouseEnter={e => e.target.style.color = "var(--color-text)"}
               onMouseLeave={e => e.target.style.color = "var(--color-text-muted)"}

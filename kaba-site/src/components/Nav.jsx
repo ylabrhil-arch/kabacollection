@@ -1,22 +1,43 @@
 import { useState, useContext, useEffect } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { ShoppingBag } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
+import { useGoToSection, useRouter } from "../router";
+import { useCart } from "../cart";
 import Logo from "./Logo";
 
-const SECTIONS = ["hero", "about", "new-arrivals", "gallery"];
-
-function scrollToSection(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth" });
-  const path = id === "hero" ? "/" : `/${id}`;
-  history.pushState(null, "", path);
+function CartLink({ count, navigate }) {
+  return (
+    <a
+      href="/cart"
+      onClick={e => { e.preventDefault(); navigate("/cart"); }}
+      aria-label="Cart"
+      className="no-underline"
+      style={{ position: "relative", display: "flex", alignItems: "center", color: "var(--color-text)" }}
+    >
+      <ShoppingBag size={22} strokeWidth={1.5} />
+      {count > 0 && (
+        <span style={{
+          position: "absolute", top: -6, right: -8,
+          minWidth: 16, height: 16, padding: "0 4px", borderRadius: "999px",
+          background: "var(--color-accent)", color: "var(--color-text)",
+          fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 600,
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          {count}
+        </span>
+      )}
+    </a>
+  );
 }
 
 export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang, setLang } = useContext(LanguageContext);
+  const goToSection = useGoToSection();
+  const { navigate } = useRouter();
+  const { count } = useCart();
   const tx = T[lang].nav;
 
   const { scrollY } = useScroll();
@@ -45,7 +66,7 @@ export default function Nav() {
   ];
 
   const handleNavClick = (id) => {
-    scrollToSection(id);
+    goToSection(id);
     setMenuOpen(false);
   };
 
@@ -114,10 +135,14 @@ export default function Nav() {
           >
             WhatsApp
           </a>
+
+          <CartLink count={count} navigate={navigate} />
         </div>
 
         {/* Mobile toggles */}
         <div className="nav-mobile" style={{ display: "none", alignItems: "center", gap: "1rem" }}>
+          <CartLink count={count} navigate={navigate} />
+
           <div style={{ display: "flex", border: `1px solid var(--color-surface-border)`, borderRadius: "999px", overflow: "hidden" }}>
             {["en", "fr"].map(code => (
               <button key={code} onClick={() => setLang(code)} style={{
