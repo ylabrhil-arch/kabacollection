@@ -291,6 +291,20 @@ function AddProductForm({ onSaved }) {
 
 const STATUSES = ["new", "confirmed", "delivered"];
 
+function CustomerField({ label, value, link }) {
+  if (!value) return null;
+  return (
+    <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem" }}>
+      <span style={{ color: "var(--color-text-muted)" }}>{label}: </span>
+      {link ? (
+        <a href={link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-text)", fontWeight: 500 }}>{value}</a>
+      ) : (
+        <span style={{ color: "var(--color-text)", fontWeight: 500 }}>{value}</span>
+      )}
+    </div>
+  );
+}
+
 function Orders() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
@@ -304,6 +318,12 @@ function Orders() {
 
   const setStatus = async (id, status) => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    if (error) setError(error.message); else load();
+  };
+
+  const removeOrder = async (id) => {
+    if (!confirm("Delete this order? This cannot be undone.")) return;
+    const { error } = await supabase.from("orders").delete().eq("id", id);
     if (error) setError(error.message); else load();
   };
 
@@ -329,8 +349,29 @@ function Orders() {
                 }}>
                   {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
+                <button onClick={() => removeOrder(o.id)} aria-label="Delete order" style={{ background: "none", border: "none", cursor: "pointer", color: "#B3261E", padding: 6 }}>
+                  <Trash2 size={16} strokeWidth={1.5} />
+                </button>
               </div>
             </div>
+
+            {(o.customer_name || o.customer_phone) ? (
+              <div style={{
+                margin: "12px 0 0", padding: "10px 12px", borderRadius: 10,
+                background: "var(--color-bg-alt)", display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "4px 16px",
+              }}>
+                <CustomerField label="Customer" value={o.customer_name} />
+                <CustomerField label="Phone" value={o.customer_phone} link={`https://wa.me/${String(o.customer_phone).replace(/[^\d]/g, "")}`} />
+                <CustomerField label="City" value={o.customer_city} />
+                <CustomerField label="Address" value={o.customer_address} />
+              </div>
+            ) : (
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "var(--color-text-muted)", margin: "10px 0 0", fontStyle: "italic" }}>
+                No delivery details — customer checked out directly on WhatsApp.
+              </p>
+            )}
+
             <ul style={{ margin: "10px 0 0", paddingLeft: 18 }}>
               {(o.items || []).map((it, i) => (
                 <li key={i} style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", color: "var(--color-text)", marginBottom: 2 }}>

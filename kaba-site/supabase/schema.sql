@@ -48,6 +48,10 @@ create table if not exists orders (
   total numeric not null default 0,
   lang text not null default 'en',
   status text not null default 'new',   -- new | confirmed | delivered
+  customer_name text not null default '',
+  customer_phone text not null default '',
+  customer_city text not null default '',
+  customer_address text not null default '',
   created_at timestamptz not null default now()
 );
 

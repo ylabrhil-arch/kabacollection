@@ -1,12 +1,24 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { motion } from "framer-motion";
-import { Minus, Plus, X, ShoppingBag } from "lucide-react";
+import { Minus, Plus, X, ShoppingBag, Check } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useCart } from "../cart";
 import { useGoToSection, useRouter } from "../router";
 import { supabase } from "../supabase";
 
 const priceValue = (str) => parseInt(String(str).replace(/[^\d]/g, ""), 10) || 0;
+
+const field = {
+  width: "100%", padding: "13px 14px", borderRadius: "10px",
+  border: "1px solid var(--color-surface-border)", background: "var(--color-bg)",
+  fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "var(--color-text)",
+  outline: "none",
+};
+
+const fieldLabel = {
+  fontFamily: "var(--font-sans)", fontSize: "0.75rem", fontWeight: 500,
+  color: "var(--color-text-muted)", display: "block", margin: "14px 0 6px",
+};
 
 export default function CartPage() {
   const { lang } = useContext(LanguageContext);
@@ -15,17 +27,28 @@ export default function CartPage() {
   const { navigate } = useRouter();
   const goToSection = useGoToSection();
 
-  const subtotal = items.reduce((sum, i) => sum + priceValue(i.price) * i.qty, 0);
+  const [showForm, setShowForm] = useState(false);
+  const [customer, setCustomer] = useState({ name: "", phone: "", city: "", address: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [doneMsg, setDoneMsg] = useState(null); // WhatsApp text captured at submit time
 
-  const checkoutMsg = () => {
-    const lines = items.map(i => `• ${i.name} (${i.size}) x${i.qty} — ${priceValue(i.price) * i.qty} MAD`);
-    return `${tx.checkoutMsgIntro}\n${lines.join("\n")}\n\n${tx.total}: ${subtotal} MAD`;
+  const subtotal = items.reduce((sum, i) => sum + priceValue(i.price) * i.qty, 0);
+  const set = (k) => (e) => setCustomer(c => ({ ...c, [k]: e.target.value }));
+
+  const orderLines = () =>
+    items.map(i => `• ${i.name} (${i.size}) x${i.qty} — ${priceValue(i.price) * i.qty} MAD`).join("\n");
+
+  const checkoutMsg = (withCustomer) => {
+    let msg = `${tx.checkoutMsgIntro}\n${orderLines()}\n\n${tx.total}: ${subtotal} MAD`;
+    if (withCustomer) msg += `\n\n${tx.customerLine(customer)}`;
+    return msg;
   };
 
-  const waLink = `https://wa.me/212619228949?text=${encodeURIComponent(checkoutMsg())}`;
+  const waLink = `https://wa.me/212619228949?text=${encodeURIComponent(checkoutMsg(false))}`;
 
-  // Save the order for the shop's admin panel; never blocks the WhatsApp checkout
-  const recordOrder = () => {
+  // WhatsApp-only fallback path still records a bare order
+  const recordBareOrder = () => {
     if (!supabase || items.length === 0) return;
     supabase.from("orders").insert({
       items: items.map(i => ({ slug: i.slug, name: i.name, size: i.size, qty: i.qty, price: priceValue(i.price) })),
@@ -35,6 +58,57 @@ export default function CartPage() {
       if (error) console.warn("Order not recorded:", error.message);
     });
   };
+
+  const submitOrder = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const { error: insErr } = await supabase.from("orders").insert({
+      items: items.map(i => ({ slug: i.slug, name: i.name, size: i.size, qty: i.qty, price: priceValue(i.price) })),
+      total: subtotal,
+      lang,
+      customer_name: customer.name.trim(),
+      customer_phone: customer.phone.trim(),
+      customer_city: customer.city.trim(),
+      customer_address: customer.address.trim(),
+    });
+    setBusy(false);
+    if (insErr) { setError(tx.formError); return; }
+    setDoneMsg(checkoutMsg(true));
+    clearCart();
+  };
+
+  /* Thank-you state after a successful order */
+  if (doneMsg) {
+    return (
+      <section style={{ padding: "100px 2rem", textAlign: "center", minHeight: "50vh" }}>
+        <div style={{
+          width: 72, height: 72, borderRadius: "50%", background: "var(--color-accent)",
+          display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.5rem",
+        }}>
+          <Check size={32} color="var(--color-text)" />
+        </div>
+        <h1 className="heading-editorial" style={{ fontSize: "1.9rem", marginBottom: "0.75rem" }}>{tx.thanksTitle}</h1>
+        <p className="text-body" style={{ maxWidth: 420, margin: "0 auto 2rem" }}>{tx.thanksSub}</p>
+        <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+          <a
+            href={`https://wa.me/212619228949?text=${encodeURIComponent(doneMsg)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pill btn-pill-solid"
+          >
+            {tx.confirmWhatsapp}
+          </a>
+          <a
+            href="/new-arrivals"
+            onClick={e => { e.preventDefault(); goToSection("new-arrivals"); }}
+            className="btn-pill btn-pill-outline no-underline"
+          >
+            {tx.continueShopping}
+          </a>
+        </div>
+      </section>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -120,16 +194,77 @@ export default function CartPage() {
           </div>
         </div>
 
-        <a
-          href={waLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={recordOrder}
-          className="btn-pill btn-pill-solid"
-          style={{ marginTop: "2rem", width: "100%", justifyContent: "center", padding: "18px" }}
-        >
-          {tx.checkout}
-        </a>
+        {supabase ? (
+          <>
+            {!showForm && (
+              <button
+                onClick={() => setShowForm(true)}
+                className="btn-pill btn-pill-solid"
+                style={{ marginTop: "2rem", width: "100%", justifyContent: "center", padding: "18px", cursor: "pointer" }}
+              >
+                {tx.placeOrder}
+              </button>
+            )}
+
+            {showForm && (
+              <form onSubmit={submitOrder} style={{
+                marginTop: "2rem", background: "var(--color-bg-alt)",
+                borderRadius: 14, padding: "1.5rem",
+              }}>
+                <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "1.05rem" }}>{tx.formTitle}</h2>
+                <div className="cart-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>
+                  <div>
+                    <label style={fieldLabel}>{tx.formName} *</label>
+                    <input style={field} value={customer.name} onChange={set("name")} placeholder={tx.formNamePh} required />
+                  </div>
+                  <div>
+                    <label style={fieldLabel}>{tx.formPhone} *</label>
+                    <input style={field} type="tel" value={customer.phone} onChange={set("phone")} placeholder={tx.formPhonePh} required />
+                  </div>
+                  <div>
+                    <label style={fieldLabel}>{tx.formCity} *</label>
+                    <input style={field} value={customer.city} onChange={set("city")} placeholder={tx.formCityPh} required />
+                  </div>
+                  <div>
+                    <label style={fieldLabel}>{tx.formAddress} *</label>
+                    <input style={field} value={customer.address} onChange={set("address")} placeholder={tx.formAddressPh} required />
+                  </div>
+                </div>
+                {error && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "#B3261E", marginTop: 12 }}>{error}</p>}
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="btn-pill btn-pill-solid"
+                  style={{ marginTop: 20, width: "100%", justifyContent: "center", padding: "16px", cursor: "pointer", opacity: busy ? 0.6 : 1 }}
+                >
+                  {busy ? tx.formSubmitting : tx.formSubmit}
+                </button>
+              </form>
+            )}
+
+            <p style={{ textAlign: "center", marginTop: "1.25rem" }}>
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={recordBareOrder}
+                style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-text-muted)", textDecorationColor: "var(--color-surface-border)" }}
+              >
+                {tx.orWhatsapp}
+              </a>
+            </p>
+          </>
+        ) : (
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pill btn-pill-solid"
+            style={{ marginTop: "2rem", width: "100%", justifyContent: "center", padding: "18px" }}
+          >
+            {tx.checkout}
+          </a>
+        )}
         <p className="text-body" style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "1rem" }}>{tx.checkoutNote}</p>
       </div>
 
@@ -143,6 +278,9 @@ export default function CartPage() {
           transition: border-color 0.2s ease;
         }
         .cart-step-btn:hover { border-color: var(--color-text); }
+        @media (max-width: 640px) {
+          .cart-form-grid { grid-template-columns: 1fr !important; }
+        }
       `}</style>
     </motion.div>
   );
