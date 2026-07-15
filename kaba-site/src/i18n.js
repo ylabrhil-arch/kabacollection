@@ -11,7 +11,7 @@ export const T = {
       newArrivals: "New Arrivals",
     },
     announcement: {
-      text: "Handmade in Morocco · Worldwide shipping available.",
+      text: "Free shipping all over Morocco.",
       cta: "Order Now",
     },
     hero: {
@@ -93,6 +93,7 @@ export const T = {
       total: "Total",
       placeOrder: "Place Order",
       formTitle: "Delivery Details",
+      freeShipping: "🚚 Free shipping all over Morocco.",
       formName: "Full Name",
       formNamePh: "Your name",
       formPhone: "Phone / WhatsApp",
@@ -133,7 +134,7 @@ export const T = {
       newArrivals: "Nouveautés",
     },
     announcement: {
-      text: "Fabriqué à la main au Maroc · Livraison dans le monde entier.",
+      text: "Livraison gratuite partout au Maroc.",
       cta: "Commander",
     },
     hero: {
@@ -215,6 +216,7 @@ export const T = {
       total: "Total",
       placeOrder: "Passer la commande",
       formTitle: "Informations de livraison",
+      freeShipping: "🚚 Livraison gratuite partout au Maroc.",
       formName: "Nom complet",
       formNamePh: "Votre nom",
       formPhone: "Téléphone / WhatsApp",

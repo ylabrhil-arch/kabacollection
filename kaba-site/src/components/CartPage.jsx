@@ -212,6 +212,11 @@ export default function CartPage() {
                 borderRadius: 14, padding: "1.5rem",
               }}>
                 <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "1.05rem" }}>{tx.formTitle}</h2>
+                <p style={{
+                  fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 500,
+                  color: "var(--color-text)", background: "var(--color-accent)",
+                  borderRadius: 999, padding: "8px 16px", display: "inline-block", marginTop: 10,
+                }}>{tx.freeShipping}</p>
                 <div className="cart-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>
                   <div>
                     <label style={fieldLabel}>{tx.formName} *</label>
