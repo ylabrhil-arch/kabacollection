@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Trash2, Plus, LogOut, Package, ClipboardList, Loader2 } from "lucide-react";
+import { Trash2, Plus, LogOut, Package, ClipboardList, Loader2, Pencil, X } from "lucide-react";
 import { supabase } from "../supabase";
 import { invalidateProductsCache } from "../products";
 import Logo from "./Logo";
@@ -146,6 +146,7 @@ function Dashboard() {
 function Products() {
   const [rows, setRows] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState(null);
 
   const load = () => {
@@ -176,18 +177,31 @@ function Products() {
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <h2 className="heading-editorial" style={{ fontSize: "1.4rem" }}>Products ({rows.length})</h2>
-        <button onClick={() => setShowForm(s => !s)} className="btn-pill btn-pill-solid" style={{ cursor: "pointer", padding: "10px 22px", fontSize: "0.85rem" }}>
+        <button onClick={() => { setEditing(null); setShowForm(s => !s); }} className="btn-pill btn-pill-solid" style={{ cursor: "pointer", padding: "10px 22px", fontSize: "0.85rem" }}>
           <Plus size={15} /> {showForm ? "Close" : "Add Product"}
         </button>
       </div>
 
-      {showForm && <AddProductForm onSaved={() => { setShowForm(false); invalidateProductsCache(); load(); }} />}
+      {editing ? (
+        <ProductForm
+          key={editing.id}
+          existing={editing}
+          onSaved={() => { setEditing(null); invalidateProductsCache(); load(); }}
+          onCancel={() => setEditing(null)}
+        />
+      ) : showForm ? (
+        <ProductForm
+          onSaved={() => { setShowForm(false); invalidateProductsCache(); load(); }}
+          onCancel={() => setShowForm(false)}
+        />
+      ) : null}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {rows.map(row => (
           <div key={row.id} style={{
-            display: "grid", gridTemplateColumns: "56px 1fr auto auto", gap: 16, alignItems: "center",
+            display: "grid", gridTemplateColumns: "56px 1fr auto auto auto", gap: 16, alignItems: "center",
             background: "var(--color-bg)", border: "1px solid var(--color-surface-border)", borderRadius: 12, padding: "10px 14px",
+            outline: editing?.id === row.id ? "2px solid var(--color-accent)" : "none",
           }}>
             <div style={{ width: 56, height: 70, borderRadius: 8, overflow: "hidden", background: "var(--color-bg-alt)" }}>
               {row.images?.[0] && <img src={row.images[0]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
@@ -197,6 +211,9 @@ function Products() {
               <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>{row.name_fr} · {row.images?.length ?? 0} photo(s)</div>
             </div>
             <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem" }}>{Number(row.price)} MAD</div>
+            <button onClick={() => { setShowForm(false); setEditing(row); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Edit" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text)", padding: 8 }}>
+              <Pencil size={17} strokeWidth={1.5} />
+            </button>
             <button onClick={() => remove(row)} aria-label="Delete" style={{ background: "none", border: "none", cursor: "pointer", color: "#B3261E", padding: 8 }}>
               <Trash2 size={18} strokeWidth={1.5} />
             </button>
@@ -208,39 +225,56 @@ function Products() {
   );
 }
 
-function AddProductForm({ onSaved }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+function ProductForm({ existing, onSaved, onCancel }) {
+  const isEdit = !!existing;
+  const [form, setForm] = useState(existing ? {
+    name_en: existing.name_en ?? "", name_fr: existing.name_fr ?? "",
+    desc_en: existing.desc_en ?? "", desc_fr: existing.desc_fr ?? "",
+    tag_en: existing.tag_en ?? "", tag_fr: existing.tag_fr ?? "",
+    price: String(existing.price ?? ""),
+  } : EMPTY_FORM);
+  const [keptImages, setKeptImages] = useState(existing?.images ?? []);
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
 
+  const removeKept = (url) => setKeptImages(imgs => imgs.filter(u => u !== url));
+
   const submit = async (e) => {
     e.preventDefault();
-    if (files.length === 0) { setError("Please add at least one photo."); return; }
+    if (keptImages.length + files.length === 0) { setError("Please keep or add at least one photo."); return; }
     setBusy(true); setError(null);
     try {
-      const slug = slugify(form.name_en) || `product-${Date.now()}`;
-      const images = [];
+      const slug = isEdit ? existing.slug : (slugify(form.name_en) || `product-${Date.now()}`);
+      const uploaded = [];
       for (const [i, file] of files.entries()) {
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
         const path = `${slug}/${Date.now()}-${i}.${ext}`;
         const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, { upsert: false });
         if (upErr) throw upErr;
         const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-        images.push(data.publicUrl);
+        uploaded.push(data.publicUrl);
       }
-      const { error: insErr } = await supabase.from("products").insert({
-        slug,
+      const images = [...keptImages, ...uploaded];
+      const payload = {
         name_en: form.name_en, name_fr: form.name_fr || form.name_en,
         desc_en: form.desc_en, desc_fr: form.desc_fr || form.desc_en,
         tag_en: form.tag_en, tag_fr: form.tag_fr || form.tag_en,
         price: Number(form.price) || 0,
         images,
-        sort_order: 99,
-      });
-      if (insErr) throw insErr;
-      setForm(EMPTY_FORM); setFiles([]);
+      };
+      if (isEdit) {
+        const { error: updErr } = await supabase.from("products").update(payload).eq("id", existing.id);
+        if (updErr) throw updErr;
+        // Best-effort cleanup of removed uploaded images
+        const removed = (existing.images || []).filter(u => !images.includes(u) && u.includes("/product-images/"));
+        const paths = removed.map(u => decodeURIComponent(u.split("/product-images/")[1]));
+        if (paths.length) await supabase.storage.from("product-images").remove(paths);
+      } else {
+        const { error: insErr } = await supabase.from("products").insert({ ...payload, slug, sort_order: 99 });
+        if (insErr) throw insErr;
+      }
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -254,6 +288,14 @@ function AddProductForm({ onSaved }) {
       background: "var(--color-bg)", border: "1px solid var(--color-surface-border)",
       borderRadius: 12, padding: "1.5rem", marginBottom: "2rem",
     }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+        <h3 style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "1rem" }}>
+          {isEdit ? `Edit — ${existing.name_en}` : "New Product"}
+        </h3>
+        <button type="button" onClick={onCancel} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text-muted)", padding: 4 }} aria-label="Cancel">
+          <X size={18} />
+        </button>
+      </div>
       <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>
         <div><label style={label}>Name (English) *</label><input style={field} value={form.name_en} onChange={set("name_en")} required placeholder="Abaya Harmony — Black" /></div>
         <div><label style={label}>Name (French)</label><input style={field} value={form.name_fr} onChange={set("name_fr")} placeholder="Abaya Harmony en Noir" /></div>
@@ -263,21 +305,43 @@ function AddProductForm({ onSaved }) {
         <div><label style={label}>Color tag (French)</label><input style={field} value={form.tag_fr} onChange={set("tag_fr")} placeholder="Noir" /></div>
         <div><label style={label}>Price (MAD) *</label><input style={field} type="number" min="0" value={form.price} onChange={set("price")} required placeholder="350" /></div>
         <div>
-          <label style={label}>Photos * (first photo = cover)</label>
+          <label style={label}>{isEdit ? "Add more photos" : "Photos * (first photo = cover)"}</label>
           <input style={{ ...field, padding: "9px 14px" }} type="file" accept="image/*" multiple onChange={e => setFiles([...e.target.files])} />
         </div>
       </div>
-      {files.length > 0 && (
-        <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-          {files.map((f, i) => (
-            <img key={i} src={URL.createObjectURL(f)} alt="" style={{ width: 52, height: 66, objectFit: "cover", borderRadius: 8, border: "1px solid var(--color-surface-border)" }} />
-          ))}
-        </div>
+
+      {(keptImages.length > 0 || files.length > 0) && (
+        <>
+          <label style={label}>Photos (first = cover · tap × to remove)</label>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {keptImages.map((url) => (
+              <div key={url} style={{ position: "relative" }}>
+                <img src={url} alt="" style={{ width: 52, height: 66, objectFit: "cover", borderRadius: 8, border: "1px solid var(--color-surface-border)" }} />
+                <button type="button" onClick={() => removeKept(url)} aria-label="Remove photo" style={{
+                  position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%",
+                  background: "var(--color-text)", color: "var(--color-bg)", border: "none", cursor: "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+            {files.map((f, i) => (
+              <img key={i} src={URL.createObjectURL(f)} alt="" style={{ width: 52, height: 66, objectFit: "cover", borderRadius: 8, border: "1px dashed var(--color-accent-dim)" }} />
+            ))}
+          </div>
+        </>
       )}
+
       {error && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "#B3261E", marginTop: 12 }}>{error}</p>}
-      <button type="submit" disabled={busy} className="btn-pill btn-pill-solid" style={{ marginTop: 20, cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
-        {busy ? "Saving…" : "Save Product"}
-      </button>
+      <div style={{ display: "flex", gap: 12, marginTop: 20, alignItems: "center" }}>
+        <button type="submit" disabled={busy} className="btn-pill btn-pill-solid" style={{ cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
+          {busy ? "Saving…" : (isEdit ? "Save Changes" : "Save Product")}
+        </button>
+        <button type="button" onClick={onCancel} className="btn-pill btn-pill-outline" style={{ cursor: "pointer" }}>
+          Cancel
+        </button>
+      </div>
       <style>{`
         @media (max-width: 640px) {
           .admin-form-grid { grid-template-columns: 1fr !important; }
