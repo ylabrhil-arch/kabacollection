@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 import AnnouncementBar from "./components/AnnouncementBar";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
@@ -39,8 +40,8 @@ function Home() {
     >
       <Hero />
       <TrustBar />
-      <About />
       <NewArrivals />
+      <About />
       <Gallery />
     </motion.main>
   );
@@ -78,6 +79,7 @@ export default function App() {
       <RouterProvider>
         <CartProvider>
           <Routes />
+          <Analytics />
         </CartProvider>
       </RouterProvider>
     </LanguageContext.Provider>

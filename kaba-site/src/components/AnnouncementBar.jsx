@@ -40,7 +40,8 @@ export default function AnnouncementBar() {
 
       <style>{`
         @media (max-width: 560px) {
-          .announcement-text { display: none; }
+          .announcement-bar { gap: 0.6rem; padding: 8px 0.75rem; }
+          .announcement-text { font-size: 0.72rem; }
         }
       `}</style>
     </div>

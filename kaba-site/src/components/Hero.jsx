@@ -8,30 +8,35 @@ export default function Hero() {
   const tx = T[lang].hero;
 
   return (
-    <section id="hero" style={{ background: "var(--color-bg-alt)", overflow: "hidden" }}>
-      <div className="hero-grid" style={{
-        maxWidth: "1400px",
-        margin: "0 auto",
-        padding: "3.5rem 2rem 4.5rem",
-        display: "grid",
-        gridTemplateColumns: "1fr 1fr",
-        gap: "2rem",
-        alignItems: "center",
-        position: "relative",
-      }}>
-        {/* Text column */}
+    <section id="hero" className="hero-full">
+      {/* Full-bleed photograph */}
+      <div className="hero-media">
+        <img
+          className="hero-img"
+          src="/uploads/hero-model@1713.jpg"
+          srcSet="/uploads/hero-model@900.jpg 900w, /uploads/hero-model@1713.jpg 1713w"
+          sizes="100vw"
+          alt={tx.headline}
+          fetchPriority="high"
+        />
+        {/* Softens the wall behind the copy so text stays legible across crops */}
+        <div className="hero-scrim" />
+      </div>
+
+      <div className="hero-inner">
         <motion.div
+          className="hero-copy"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
           <span className="pill-tag" style={{ marginBottom: "1.75rem", display: "inline-block" }}>{tx.tagline}</span>
 
-          <h1 className="heading-editorial" style={{ fontSize: "clamp(2.75rem, 5vw, 4.5rem)", marginBottom: "1.75rem" }}>
+          <h1 className="heading-editorial hero-headline">
             {tx.headline}
           </h1>
 
-          <p className="text-body" style={{ fontSize: "1.05rem", maxWidth: "440px", marginBottom: "2.5rem" }}>
+          <p className="text-body hero-sub">
             {tx.subtitle}
           </p>
 
@@ -42,69 +47,119 @@ export default function Hero() {
               document.getElementById("new-arrivals")?.scrollIntoView({ behavior: "smooth" });
               history.pushState(null, "", "/new-arrivals");
             }}
-            className="btn-pill btn-pill-outline"
+            className="btn-pill btn-pill-solid"
           >
             {tx.cta}
           </a>
         </motion.div>
+      </div>
 
-        {/* Image column */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          style={{ position: "relative" }}
-        >
-          {/* Line-art rings decoration */}
-          <svg
-            viewBox="0 0 200 200"
-            width="140"
-            height="140"
-            style={{ position: "absolute", top: "-40px", right: "-10px", zIndex: 0 }}
-          >
-            <ellipse cx="100" cy="60" rx="70" ry="26" fill="none" stroke="var(--color-text)" strokeWidth="1" />
-            <ellipse cx="100" cy="100" rx="70" ry="26" fill="none" stroke="var(--color-text)" strokeWidth="1" />
-            <ellipse cx="100" cy="140" rx="70" ry="26" fill="none" stroke="var(--color-text)" strokeWidth="1" />
-          </svg>
-
-          {/* Starburst accent shape */}
-          <svg
-            viewBox="0 0 100 100"
-            width="130"
-            height="130"
-            style={{ position: "absolute", top: "18%", right: "-8%", zIndex: 1 }}
-          >
-            <polygon
-              points="50,2 61,35 95,32 68,54 79,88 50,68 21,88 32,54 5,32 39,35"
-              fill="var(--color-accent)"
-            />
-          </svg>
-
-          <div className="img-container" style={{ position: "relative", zIndex: 2, aspectRatio: "4 / 5", borderRadius: "16px" }}>
-            <img
-              src="/uploads/hero-bag@1600.jpg"
-              srcSet="/uploads/hero-bag@1600.jpg 1600w, /uploads/hero-bag@2x.jpg 2560w"
-              sizes="(max-width: 900px) 90vw, 45vw"
-              alt="Kaba Collection"
-              fetchPriority="high"
-              style={{ objectPosition: "50% 30%" }}
-            />
-          </div>
-
-          <div style={{ position: "absolute", bottom: "-30px", left: "-30px", zIndex: 3 }}>
-            <RotatingBadge text={tx.badge} size={150} />
-          </div>
-        </motion.div>
+      <div className="hero-badge">
+        <RotatingBadge text={tx.badge} size={132} />
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
-          .hero-grid {
-            grid-template-columns: 1fr !important;
-            padding-top: 2.5rem !important;
+        .hero-full {
+          position: relative;
+          background: var(--color-bg-alt);
+          overflow: hidden;
+        }
+
+        .hero-media {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+        }
+        .hero-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: 50% 50%;
+          display: block;
+        }
+        .hero-scrim {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0.90) 0%,
+            rgba(255, 255, 255, 0.72) 32%,
+            rgba(255, 255, 255, 0.18) 55%,
+            rgba(255, 255, 255, 0) 70%
+          );
+        }
+
+        .hero-inner {
+          position: relative;
+          z-index: 2;
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 2rem;
+          min-height: clamp(560px, 80vh, 780px);
+          display: flex;
+          align-items: center;
+        }
+        .hero-copy {
+          max-width: 540px;
+        }
+        .hero-headline {
+          font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+          margin-bottom: 1.5rem;
+        }
+        .hero-sub {
+          font-size: 1.05rem;
+          max-width: 420px;
+          margin-bottom: 2.25rem;
+        }
+
+        .hero-badge {
+          position: absolute;
+          right: 2.5rem;
+          bottom: 2rem;
+          z-index: 3;
+        }
+
+        /* Tablet: pull the crop toward the model, tighten the scrim */
+        @media (max-width: 1100px) {
+          .hero-img { object-position: 68% 50%; }
+          .hero-scrim {
+            background: linear-gradient(
+              to right,
+              rgba(255, 255, 255, 0.93) 0%,
+              rgba(255, 255, 255, 0.80) 40%,
+              rgba(255, 255, 255, 0.25) 65%,
+              rgba(255, 255, 255, 0) 82%
+            );
           }
-          .hero-grid > div:last-child {
-            margin-top: 3rem;
+          .hero-badge { display: none; }
+        }
+
+        /* Mobile: a portrait crop that keeps the model whole, copy below it.
+           Overlaying text here would land on the garment. Image and type are
+           held down so the Shop Now button still lands above the fold. */
+        @media (max-width: 780px) {
+          .hero-media {
+            position: relative;
+            inset: auto;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            max-height: 44vh;
+          }
+          .hero-img { object-position: 78% 50%; }
+          .hero-scrim { display: none; }
+          .hero-inner {
+            min-height: 0;
+            padding: 2rem 1.5rem 3rem;
+            align-items: flex-start;
+          }
+          .hero-copy .pill-tag { margin-bottom: 1.25rem !important; }
+          .hero-headline {
+            font-size: 2.15rem;
+            margin-bottom: 1rem;
+          }
+          .hero-sub {
+            font-size: 0.98rem;
+            margin-bottom: 1.5rem;
           }
         }
       `}</style>
