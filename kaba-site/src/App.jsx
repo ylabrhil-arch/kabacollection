@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { motion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import AnnouncementBar from "./components/AnnouncementBar";
@@ -16,6 +16,7 @@ import AdminPage from "./components/AdminPage";
 import { LanguageContext } from "./i18n";
 import { RouterProvider, useRouter } from "./router";
 import { CartProvider } from "./cart";
+import { useTrackPageView } from "./pageviews";
 import "./App.css";
 
 const HOME_SECTIONS = ["about", "new-arrivals", "gallery"];
@@ -49,6 +50,8 @@ function Home() {
 
 function Routes() {
   const { path } = useRouter();
+  const { lang } = useContext(LanguageContext);
+  useTrackPageView(path, lang);
   const productMatch = path.match(/^\/product\/([\w-]+)\/?$/);
   const isCart = path === "/cart" || path === "/cart/";
   const isAdmin = path === "/admin" || path === "/admin/";

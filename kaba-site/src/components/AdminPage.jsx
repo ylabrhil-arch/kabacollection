@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Trash2, Plus, LogOut, Package, ClipboardList, Loader2, Pencil, X } from "lucide-react";
+import { Trash2, Plus, LogOut, Package, ClipboardList, Loader2, Pencil, X, BarChart3, Eye, Users } from "lucide-react";
 import { supabase } from "../supabase";
 import { invalidateProductsCache } from "../products";
 import Logo from "./Logo";
@@ -125,7 +125,7 @@ function Dashboard() {
   return (
     <>
       <div style={{ display: "flex", gap: 8, marginBottom: "2rem" }}>
-        {[["products", "Products", Package], ["orders", "Orders", ClipboardList]].map(([key, name, Icon]) => (
+        {[["products", "Products", Package], ["orders", "Orders", ClipboardList], ["analytics", "Analytics", BarChart3]].map(([key, name, Icon]) => (
           <button key={key} onClick={() => setTab(key)} className="btn-pill" style={{
             cursor: "pointer", padding: "10px 24px", fontSize: "0.85rem",
             border: "1.5px solid " + (tab === key ? "var(--color-text)" : "var(--color-surface-border)"),
@@ -136,7 +136,7 @@ function Dashboard() {
           </button>
         ))}
       </div>
-      {tab === "products" ? <Products /> : <Orders />}
+      {tab === "products" ? <Products /> : tab === "orders" ? <Orders /> : <Analytics />}
     </>
   );
 }
@@ -446,6 +446,182 @@ function Orders() {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+/* ================= ANALYTICS ================= */
+
+function friendlyPath(p) {
+  if (p === "/" || p === "") return "Home";
+  if (p === "/cart" || p === "/cart/") return "Cart";
+  const m = p.match(/^\/product\/([\w-]+)\/?$/);
+  if (m) return `Product — ${m[1]}`;
+  if (p === "/new-arrivals") return "New Arrivals (anchor)";
+  if (p === "/about") return "About (anchor)";
+  if (p === "/gallery") return "Gallery (anchor)";
+  return p;
+}
+
+function StatTile({ icon: Icon, value, label }) {
+  return (
+    <div style={{
+      flex: 1, minWidth: 160, background: "var(--color-bg)", border: "1px solid var(--color-surface-border)",
+      borderRadius: 12, padding: "1.25rem 1.5rem",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--color-text-muted)", marginBottom: 10 }}>
+        <Icon size={15} strokeWidth={1.5} />
+        <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem" }}>{label}</span>
+      </div>
+      <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "2rem", color: "var(--color-text)", lineHeight: 1 }}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function DailyBars({ days }) {
+  const [hover, setHover] = useState(null);
+  const max = Math.max(1, ...days.map(d => d.count));
+
+  return (
+    <div style={{ position: "relative" }}>
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 140 }}>
+        {days.map((d, i) => (
+          <div
+            key={i}
+            onMouseEnter={() => setHover(i)}
+            onMouseLeave={() => setHover(h => (h === i ? null : h))}
+            style={{ flex: 1, height: "100%", display: "flex", alignItems: "flex-end", position: "relative", cursor: "default" }}
+          >
+            {hover === i && (
+              <div style={{
+                position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)",
+                marginBottom: 6, background: "var(--color-text)", color: "var(--color-bg)",
+                fontFamily: "var(--font-sans)", fontSize: "0.72rem", padding: "4px 8px",
+                borderRadius: 6, whiteSpace: "nowrap", zIndex: 5,
+              }}>
+                {d.count} view{d.count === 1 ? "" : "s"} · {d.label}
+              </div>
+            )}
+            <div style={{
+              width: "100%",
+              height: `${Math.max(3, (d.count / max) * 100)}%`,
+              background: hover === i ? "var(--color-accent-dim)" : "var(--color-accent)",
+              borderRadius: "4px 4px 0 0",
+              transition: "background 0.15s ease",
+            }} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+        {days.map((d, i) => (
+          <div key={i} style={{
+            flex: 1, textAlign: "center", fontFamily: "var(--font-sans)", fontSize: "0.65rem",
+            color: "var(--color-text-muted)",
+          }}>
+            {i % 2 === 0 ? d.shortLabel : ""}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Analytics() {
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    supabase.from("page_views").select("path, visitor_id, created_at")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(5000)
+      .then(({ data, error }) => error ? setError(error.message) : setRows(data));
+  }, []);
+
+  if (error) {
+    const notConfigured = /relation .* does not exist|could not find the table/i.test(error);
+    return (
+      <p style={{ color: notConfigured ? "var(--color-text-muted)" : "#B3261E", fontFamily: "var(--font-sans)", fontSize: "0.9rem" }}>
+        {notConfigured
+          ? "Analytics table not set up yet — run supabase/migration-page-views.sql in the Supabase SQL editor, then reload this page."
+          : error}
+      </p>
+    );
+  }
+  if (!rows) return <Spinner />;
+
+  const totalViews = rows.length;
+  const uniqueVisitors = new Set(rows.map(r => r.visitor_id)).size;
+
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  const dayKey = (d) => d.toISOString().slice(0, 10);
+  const counts = Object.fromEntries(days.map(d => [dayKey(d), 0]));
+  rows.forEach(r => {
+    const k = String(r.created_at).slice(0, 10);
+    if (k in counts) counts[k]++;
+  });
+  const dailyData = days.map(d => ({
+    count: counts[dayKey(d)],
+    label: d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
+    shortLabel: d.toLocaleDateString(undefined, { day: "numeric", month: "short" }),
+  }));
+
+  const pathCounts = {};
+  rows.forEach(r => { pathCounts[r.path] = (pathCounts[r.path] || 0) + 1; });
+  const topPages = Object.entries(pathCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const topMax = Math.max(1, ...topPages.map(([, c]) => c));
+
+  return (
+    <>
+      <h2 className="heading-editorial" style={{ fontSize: "1.4rem", marginBottom: "1.5rem" }}>Analytics (last 30 days)</h2>
+
+      {totalViews === 0 ? (
+        <p className="text-body">No visits recorded yet — numbers will appear here as customers browse the site.</p>
+      ) : (
+        <>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: "2rem" }}>
+            <StatTile icon={Eye} value={totalViews} label="Page views" />
+            <StatTile icon={Users} value={uniqueVisitors} label="Unique visitors" />
+          </div>
+
+          <div style={{
+            background: "var(--color-bg)", border: "1px solid var(--color-surface-border)",
+            borderRadius: 12, padding: "1.5rem", marginBottom: "2rem",
+          }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem", marginBottom: "1.25rem" }}>Views per day</h3>
+            <DailyBars days={dailyData} />
+          </div>
+
+          <div style={{
+            background: "var(--color-bg)", border: "1px solid var(--color-surface-border)",
+            borderRadius: 12, padding: "1.5rem",
+          }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem", marginBottom: "1.25rem" }}>Top pages</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {topPages.map(([path, count]) => (
+                <div key={path}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                    <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-text)" }}>{friendlyPath(path)}</span>
+                    <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-text-muted)" }}>{count}</span>
+                  </div>
+                  <div style={{ height: 6, borderRadius: 999, background: "var(--color-bg-alt)", overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `${(count / topMax) * 100}%`, background: "var(--color-accent)", borderRadius: 999 }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

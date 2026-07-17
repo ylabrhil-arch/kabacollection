@@ -7,9 +7,9 @@
   --color-text: #0E0E0E;
   --color-text-muted: #6B7075;
 
-  --color-accent: #E3C36B;
-  --color-accent-light: #EFD79A;
-  --color-accent-dim: #B8934A;
+  --color-accent: #B4A590;
+  --color-accent-light: #CFC5B4;
+  --color-accent-dim: #8C7B63;
 
   /* For text overlaid on dark surfaces (e.g. footer, modals) */
   --color-text-on-dark: #FFFFFF;

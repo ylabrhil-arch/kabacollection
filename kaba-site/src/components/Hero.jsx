@@ -9,16 +9,17 @@ export default function Hero() {
 
   return (
     <section id="hero" className="hero-full">
-      {/* Full-bleed photograph */}
+      {/* Full-bleed photograph — a portrait crop is served on mobile, a wide one on desktop */}
       <div className="hero-media">
-        <img
-          className="hero-img"
-          src="/uploads/hero-model@1713.jpg"
-          srcSet="/uploads/hero-model@900.jpg 900w, /uploads/hero-model@1713.jpg 1713w"
-          sizes="100vw"
-          alt={tx.headline}
-          fetchPriority="high"
-        />
+        <picture>
+          <source media="(max-width: 780px)" srcSet="/uploads/heromobile.jpeg" />
+          <img
+            className="hero-img"
+            src="/uploads/heropc.jpeg"
+            alt={tx.headline}
+            fetchPriority="high"
+          />
+        </picture>
         {/* Softens the wall behind the copy so text stays legible across crops */}
         <div className="hero-scrim" />
       </div>
@@ -119,9 +120,8 @@ export default function Hero() {
           z-index: 3;
         }
 
-        /* Tablet: pull the crop toward the model, tighten the scrim */
+        /* Tablet: keep the left negative space for the copy, tighten the scrim */
         @media (max-width: 1100px) {
-          .hero-img { object-position: 68% 50%; }
           .hero-scrim {
             background: linear-gradient(
               to right,
@@ -134,18 +134,18 @@ export default function Hero() {
           .hero-badge { display: none; }
         }
 
-        /* Mobile: a portrait crop that keeps the model whole, copy below it.
-           Overlaying text here would land on the garment. Image and type are
-           held down so the Shop Now button still lands above the fold. */
+        /* Mobile: the portrait photo sits on top, copy below it. Overlaying text
+           here would land on the models. Image and type are held down so the
+           Shop Now button still lands above the fold. */
         @media (max-width: 780px) {
           .hero-media {
             position: relative;
             inset: auto;
             width: 100%;
             aspect-ratio: 4 / 5;
-            max-height: 44vh;
+            max-height: 42vh;
           }
-          .hero-img { object-position: 78% 50%; }
+          .hero-img { object-position: 50% 28%; }
           .hero-scrim { display: none; }
           .hero-inner {
             min-height: 0;

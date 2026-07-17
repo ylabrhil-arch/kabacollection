@@ -12,10 +12,10 @@ export const THEME = {
   textOnDark: "#FFFFFF",
   textMutedOnDark: "#A3A3A3",
 
-  // Champagne gold accent
-  accent: "#E3C36B",
-  accentLight: "#EFD79A",
-  accentDim: "#B8934A",
+  // Warm taupe accent
+  accent: "#B4A590",
+  accentLight: "#CFC5B4",
+  accentDim: "#8C7B63",
 
   // Surfaces
   surface: "#FFFFFF",
