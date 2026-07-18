@@ -1,5 +1,4 @@
 import { useState, useContext, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useGoToSection, useRouter } from "../router";
@@ -72,17 +71,9 @@ export default function Nav() {
     setMenuOpen(false);
   };
 
-  const navVariants = {
-    visible: { y: 0, opacity: 1 },
-    hidden: { y: "-100%", opacity: 0 }
-  };
-
   return (
     <div style={{ position: "sticky", top: 0, zIndex: 100 }}>
-      <motion.nav
-        variants={navVariants}
-        animate={hidden ? "hidden" : "visible"}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
+      <nav
         className="glass"
         style={{
           padding: "0 2rem",
@@ -90,6 +81,9 @@ export default function Nav() {
           alignItems: "center",
           justifyContent: "space-between",
           height: "80px",
+          opacity: hidden ? 0 : 1,
+          transform: hidden ? "translateY(-100%)" : "translateY(0)",
+          transition: "opacity 0.35s ease-in-out, transform 0.35s ease-in-out",
         }}
       >
         <a href="/" onClick={e => { e.preventDefault(); handleNavClick("hero"); }} className="no-underline">
@@ -166,7 +160,7 @@ export default function Nav() {
             <span style={{ display: "block", width: "24px", height: "1px", background: "var(--color-text)", transition: "all 0.3s", transform: menuOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
       {/* Mobile drawer */}
       <div className="nav-mobile" style={{

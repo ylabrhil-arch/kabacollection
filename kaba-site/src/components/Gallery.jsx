@@ -1,5 +1,4 @@
 import { useState, useContext } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { LanguageContext, T } from "../i18n";
 import { PHOTOS } from "../data";
 import { X } from "lucide-react";
@@ -9,16 +8,6 @@ export default function Gallery() {
   const { lang } = useContext(LanguageContext);
   const tx = T[lang].gallery;
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: { opacity: 1, scale: 1, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
-  };
-
   return (
     <section id="gallery" style={{
       background: "var(--color-bg-alt)",
@@ -26,51 +15,31 @@ export default function Gallery() {
     }}>
       <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 2rem" }}>
         
-        <motion.div 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={{
-            hidden: { opacity: 0, y: 30 },
-            visible: { opacity: 1, y: 0, transition: { duration: 0.8 } }
-          }}
-          style={{ textAlign: "center", marginBottom: "5rem" }}
-        >
+        <div className="section-reveal" style={{ textAlign: "center", marginBottom: "5rem" }}>
           <div style={{ marginBottom: "1.25rem" }}>
             <span className="pill-tag">{tx.label}</span>
           </div>
           <h2 className="heading-editorial" style={{ fontSize: "clamp(2rem, 3.5vw, 3.75rem)" }}>{tx.heading}</h2>
-        </motion.div>
+        </div>
 
-        <motion.div 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={containerVariants}
-          className="gallery-grid"
-        >
+        <div className="gallery-grid section-reveal">
           {PHOTOS.map((p, i) => (
-            <motion.div
+            <div
               key={i}
-              variants={itemVariants}
               className="gallery-item img-container"
               onClick={() => setSelected(p)}
               style={{ cursor: "pointer" }}
             >
               <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
               <div className="gallery-overlay" />
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
-      <AnimatePresence>
-        {selected && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+      {selected && (
+          <div
+            className="gallery-lightbox"
             style={{
               position: "fixed", inset: 0,
               background: "rgba(20,16,10,0.95)",
@@ -81,11 +50,8 @@ export default function Gallery() {
             }}
             onClick={() => setSelected(null)}
           >
-            <motion.img 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            <img
+              className="gallery-lightbox-image"
               src={selected.src} alt={selected.alt} 
               style={{ maxHeight: "90vh", maxWidth: "90vw", objectFit: "contain", boxShadow: "0 20px 50px rgba(0,0,0,0.5)" }} 
             />
@@ -109,9 +75,8 @@ export default function Gallery() {
             >
               <X size={24} strokeWidth={1} />
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
 
       <style>{`
         .gallery-grid {
@@ -134,6 +99,16 @@ export default function Gallery() {
         }
         .gallery-item:hover .gallery-overlay {
           opacity: 1;
+        }
+        .gallery-lightbox {
+          animation: fade-in 0.3s ease both;
+        }
+        .gallery-lightbox-image {
+          animation: lightbox-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes lightbox-pop {
+          from { opacity: 0; transform: scale(0.9); }
+          to { opacity: 1; transform: scale(1); }
         }
         @media (max-width: 768px) {
           .gallery-grid { columns: 2 150px; column-gap: 1rem; }

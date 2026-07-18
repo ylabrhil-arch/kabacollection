@@ -1,5 +1,4 @@
 import { useState, useContext, useEffect } from "react";
-import { motion } from "framer-motion";
 import { ChevronRight, Sparkle, Minus, Plus, ShoppingBag, Check } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useRouter } from "../router";
@@ -63,7 +62,7 @@ export default function ProductPage({ slug }) {
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+    <div className="page-fade-in">
       <div style={{ maxWidth: "1300px", margin: "0 auto", padding: "2rem 2rem 90px" }}>
 
         {/* Breadcrumb */}
@@ -265,6 +264,6 @@ export default function ProductPage({ slug }) {
           .pp-related-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-    </motion.div>
+    </div>
   );
 }

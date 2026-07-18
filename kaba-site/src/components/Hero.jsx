@@ -1,5 +1,4 @@
 import { useContext } from "react";
-import { motion } from "framer-motion";
 import { LanguageContext, T } from "../i18n";
 import RotatingBadge from "./RotatingBadge";
 
@@ -25,12 +24,7 @@ export default function Hero() {
       </div>
 
       <div className="hero-inner">
-        <motion.div
-          className="hero-copy"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div className="hero-copy hero-copy-enter">
           <span className="pill-tag" style={{ marginBottom: "1.75rem", display: "inline-block" }}>{tx.tagline}</span>
 
           <h1 className="heading-editorial hero-headline">
@@ -52,7 +46,7 @@ export default function Hero() {
           >
             {tx.cta}
           </a>
-        </motion.div>
+        </div>
       </div>
 
       <div className="hero-badge">

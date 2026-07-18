@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { recordPublicPageView } from "./publicApi";
 
 function getVisitorId() {
   const key = "kaba-visitor";
@@ -14,17 +15,17 @@ function getVisitorId() {
 export function useTrackPageView(path, lang) {
   useEffect(() => {
     if (path === "/admin" || path === "/admin/") return; // don't count the owner's own visits
-    let cancelled = false;
 
     const track = async () => {
-      const { supabase } = await import("./supabase");
-      if (!supabase || cancelled) return;
-      const { error } = await supabase.from("page_views").insert({
-        path,
-        lang,
-        visitor_id: getVisitorId(),
-      });
-      if (error) console.warn("page view tracking failed:", error.message);
+      try {
+        await recordPublicPageView({
+          path,
+          lang,
+          visitor_id: getVisitorId(),
+        });
+      } catch (error) {
+        console.warn("page view tracking failed:", error.message);
+      }
     };
 
     let taskId;
@@ -35,7 +36,6 @@ export function useTrackPageView(path, lang) {
     }
 
     return () => {
-      cancelled = true;
       if ("cancelIdleCallback" in window) window.cancelIdleCallback(taskId);
       else window.clearTimeout(taskId);
     };

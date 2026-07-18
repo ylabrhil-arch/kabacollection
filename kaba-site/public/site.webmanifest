@@ -1,0 +1,16 @@
+{
+  "name": "KABA Collection",
+  "short_name": "KABA",
+  "description": "Custom abayas designed and made to order in Morocco.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

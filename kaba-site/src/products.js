@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { T } from "./i18n";
+import { fetchPublicProducts } from "./publicApi";
 
 function optimizedImageUrl(url) {
   if (typeof url !== "string") return url;
@@ -30,25 +31,23 @@ export function useProducts(lang) {
 
   useEffect(() => {
     if (cache) return;
-    let cancelled = false;
+    const controller = new AbortController();
 
     const loadProducts = async () => {
-      const { supabase } = await import("./supabase");
-      if (!supabase || cancelled) return;
-
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true });
-
-      if (cancelled || error || !data || data.length === 0) return;
-      cache = data;
-      setRows(data);
+      try {
+        const data = await fetchPublicProducts(controller.signal);
+        if (controller.signal.aborted || data.length === 0) return;
+        cache = data;
+        setRows(data);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.warn("product loading failed:", error.message);
+        }
+      }
     };
 
     loadProducts();
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, []);
 
   // Fall back to the built-in list until Supabase is configured and reachable

@@ -1,5 +1,4 @@
 import { useContext, useState } from "react";
-import { motion } from "framer-motion";
 import { Minus, Plus, X, ShoppingBag, Check } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useCart } from "../cart";
@@ -128,7 +127,7 @@ export default function CartPage() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+    <div className="page-fade-in">
       <div style={{ maxWidth: "900px", margin: "0 auto", padding: "3rem 2rem 90px" }}>
         <h1 className="heading-editorial" style={{ fontSize: "clamp(2rem, 3.5vw, 2.75rem)", marginBottom: "2.5rem" }}>{tx.title}</h1>
 
@@ -287,6 +286,6 @@ export default function CartPage() {
           .cart-form-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-    </motion.div>
+    </div>
   );
 }

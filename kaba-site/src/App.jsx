@@ -1,5 +1,4 @@
 import { lazy, Suspense, useState, useEffect, useContext } from "react";
-import { motion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import AnnouncementBar from "./components/AnnouncementBar";
 import Nav from "./components/Nav";
@@ -14,6 +13,8 @@ import { LanguageContext } from "./i18n";
 import { RouterProvider, useRouter } from "./router";
 import { CartProvider } from "./cart";
 import { useTrackPageView } from "./pageviews";
+import Seo from "./seo";
+import { HOME_PATHS, normalizePath } from "../seo.config";
 import "./App.css";
 
 const HOME_SECTIONS = ["about", "new-arrivals", "gallery"];
@@ -23,6 +24,25 @@ const AdminPage = lazy(() => import("./components/AdminPage"));
 
 function PageFallback() {
   return <div aria-busy="true" style={{ minHeight: "60vh" }} />;
+}
+
+function NotFoundPage() {
+  const { lang } = useContext(LanguageContext);
+  const french = lang === "fr";
+  return (
+    <main style={{ minHeight: "60vh", padding: "120px 2rem", textAlign: "center" }}>
+      <p className="pill-tag" style={{ marginBottom: "1.5rem" }}>404</p>
+      <h1 className="heading-editorial" style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)", marginBottom: "1.25rem" }}>
+        {french ? "Page introuvable" : "Page not found"}
+      </h1>
+      <p className="text-body" style={{ marginBottom: "2rem" }}>
+        {french ? "Cette page n’existe pas ou a été déplacée." : "This page does not exist or has been moved."}
+      </p>
+      <a href="/" className="btn-pill btn-pill-outline no-underline">
+        {french ? "Retour à l’accueil" : "Back to home"}
+      </a>
+    </main>
+  );
 }
 
 function Home() {
@@ -38,17 +58,13 @@ function Home() {
   }, []);
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.8, ease: "easeInOut" }}
-    >
+    <main className="page-fade-in">
       <Hero />
       <TrustBar />
       <NewArrivals />
       <About />
       <Gallery />
-    </motion.main>
+    </main>
   );
 }
 
@@ -57,19 +73,24 @@ function Routes() {
   const { lang } = useContext(LanguageContext);
   useTrackPageView(path, lang);
   const productMatch = path.match(/^\/product\/([\w-]+)\/?$/);
-  const isCart = path === "/cart" || path === "/cart/";
-  const isAdmin = path === "/admin" || path === "/admin/";
+  const normalizedPath = normalizePath(path);
+  const isCart = normalizedPath === "/cart";
+  const isAdmin = normalizedPath === "/admin";
+  const isHome = HOME_PATHS.includes(normalizedPath);
 
   // Admin panel renders standalone, without the storefront chrome
   if (isAdmin) {
     return (
-      <Suspense fallback={<PageFallback />}>
-        <AdminPage />
-      </Suspense>
+      <>
+        <Seo path={path} lang={lang} />
+        <Suspense fallback={<PageFallback />}>
+          <AdminPage />
+        </Suspense>
+      </>
     );
   }
 
-  let page = <Home />;
+  let page = isHome ? <Home /> : <NotFoundPage />;
   if (productMatch) {
     page = (
       <Suspense fallback={<PageFallback />}>
@@ -86,6 +107,7 @@ function Routes() {
 
   return (
     <div className="smooth-scroll-container">
+      <Seo path={path} lang={lang} />
       <AnnouncementBar />
       <Nav />
       {page}

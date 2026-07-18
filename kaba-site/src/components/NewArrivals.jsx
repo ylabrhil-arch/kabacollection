@@ -1,5 +1,4 @@
 import { useContext, useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useRouter } from "../router";
@@ -11,7 +10,6 @@ export default function NewArrivals() {
   const tx = T[lang].arrivals;
   const { products } = useProducts(lang);
   const [filter, setFilter] = useState("all");
-  const [productsVisible, setProductsVisible] = useState(false);
 
   // Collections present in the data, in product order
   const collections = [...new Set(products.map(p => p.collection).filter(Boolean))];
@@ -19,29 +17,6 @@ export default function NewArrivals() {
 
   const whatsappLink = () =>
     `https://wa.me/212619228949?text=${encodeURIComponent("Hi! I'd like to request a custom piece.")}`;
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.2 } }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 40 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
-  };
-
-  const productVariants = {
-    hidden: { opacity: 0, y: 40 },
-    visible: (index) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.55,
-        delay: index * 0.08,
-        ease: [0.16, 1, 0.3, 1],
-      },
-    }),
-  };
 
   return (
     <section id="new-arrivals" style={{
@@ -51,21 +26,15 @@ export default function NewArrivals() {
     }}>
       <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 2rem" }}>
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={containerVariants}
-          style={{ textAlign: "center", marginBottom: "4rem" }}
-        >
-          <motion.div variants={itemVariants} style={{ marginBottom: "1.25rem" }}>
+        <div className="section-reveal" style={{ textAlign: "center", marginBottom: "4rem" }}>
+          <div style={{ marginBottom: "1.25rem" }}>
             <span className="pill-tag">{tx.label}</span>
-          </motion.div>
-          <motion.h2 variants={itemVariants} className="heading-editorial" style={{ fontSize: "clamp(2.25rem, 4vw, 3.75rem)", marginBottom: "1.25rem" }}>{tx.heading}</motion.h2>
-          <motion.p variants={itemVariants} className="text-body" style={{ maxWidth: "600px", margin: "0 auto" }}>{tx.sub}</motion.p>
+          </div>
+          <h2 className="heading-editorial" style={{ fontSize: "clamp(2.25rem, 4vw, 3.75rem)", marginBottom: "1.25rem" }}>{tx.heading}</h2>
+          <p className="text-body" style={{ maxWidth: "600px", margin: "0 auto" }}>{tx.sub}</p>
 
           {collections.length > 1 && (
-            <motion.div variants={itemVariants} style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10, marginTop: "2rem" }}>
+            <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10, marginTop: "2rem" }}>
               {[["all", tx.filterAll], ...collections.map(c => [c, c])].map(([key, name]) => (
                 <button
                   key={key}
@@ -86,25 +55,18 @@ export default function NewArrivals() {
                   {name}
                 </button>
               ))}
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
-        <motion.div
-          onViewportEnter={() => setProductsVisible(true)}
-          viewport={{ once: true, margin: "-100px" }}
-          className="na-grid"
-        >
+        <div className="na-grid">
           {filtered.map((item, index) => (
-            <motion.a
-              key={item.slug}
-              custom={index}
-              initial="hidden"
-              animate={productsVisible ? "visible" : "hidden"}
-              variants={productVariants}
+            <a
+              key={`${filter}-${item.slug}`}
               href={`/product/${item.slug}`}
               onClick={e => { e.preventDefault(); navigate(`/product/${item.slug}`); }}
-              className="na-card no-underline"
+              className="na-card na-card-enter no-underline"
+              style={{ animationDelay: `${index * 0.08}s` }}
             >
               <div className="na-img-wrap img-container">
                 <img src={item.images[0]} alt={item.name} loading="lazy" decoding="async" />
@@ -122,17 +84,11 @@ export default function NewArrivals() {
                   <ArrowUpRight size={20} strokeWidth={1.5} />
                 </span>
               </div>
-            </motion.a>
+            </a>
           ))}
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.5 }}
-          style={{ textAlign: "center", marginTop: "4rem" }}
-        >
+        <div className="section-reveal" style={{ textAlign: "center", marginTop: "4rem" }}>
           <a
             href={whatsappLink()}
             target="_blank"
@@ -141,7 +97,7 @@ export default function NewArrivals() {
           >
             {tx.viewAll}
           </a>
-        </motion.div>
+        </div>
       </div>
 
       <style>{`
@@ -161,6 +117,9 @@ export default function NewArrivals() {
         }
         .na-card {
           display: block;
+        }
+        .na-card-enter {
+          animation: card-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         .na-img-wrap {
           aspect-ratio: 3 / 4;
