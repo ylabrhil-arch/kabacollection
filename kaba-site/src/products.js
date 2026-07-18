@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
-import { supabase } from "./supabase";
 import { T } from "./i18n";
+
+function optimizedImageUrl(url) {
+  if (typeof url !== "string") return url;
+  return url.startsWith("/uploads/products/")
+    ? url.replace(/\.jpe?g$/i, ".webp")
+    : url;
+}
 
 // Map a DB row to the shape components already use
 function mapRow(row, lang) {
   const fr = lang === "fr";
   return {
     slug: row.slug,
-    images: row.images ?? [],
+    images: (row.images ?? []).map(optimizedImageUrl),
     name: fr ? row.name_fr : row.name_en,
     desc: fr ? row.desc_fr : row.desc_en,
     tag: fr ? row.tag_fr : row.tag_en,
@@ -23,18 +29,25 @@ export function useProducts(lang) {
   const [rows, setRows] = useState(cache);
 
   useEffect(() => {
-    if (!supabase || cache) return;
+    if (cache) return;
     let cancelled = false;
-    supabase
-      .from("products")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true })
-      .then(({ data, error }) => {
-        if (cancelled || error || !data || data.length === 0) return;
-        cache = data;
-        setRows(data);
-      });
+
+    const loadProducts = async () => {
+      const { supabase } = await import("./supabase");
+      if (!supabase || cancelled) return;
+
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (cancelled || error || !data || data.length === 0) return;
+      cache = data;
+      setRows(data);
+    };
+
+    loadProducts();
     return () => { cancelled = true; };
   }, []);
 

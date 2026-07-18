@@ -256,7 +256,10 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
       for (const [i, file] of files.entries()) {
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
         const path = `${slug}/${Date.now()}-${i}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, { upsert: false });
+        const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
+          upsert: false,
+          cacheControl: "31536000",
+        });
         if (upErr) throw upErr;
         const { data } = supabase.storage.from("product-images").getPublicUrl(path);
         uploaded.push(data.publicUrl);

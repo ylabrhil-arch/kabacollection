@@ -1,5 +1,5 @@
-import { useState, useContext, useEffect } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { useState, useContext, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useGoToSection, useRouter } from "../router";
@@ -39,25 +39,27 @@ export default function Nav() {
   const { navigate } = useRouter();
   const { count } = useCart();
   const tx = T[lang].nav;
+  const lastScrollY = useRef(window.scrollY);
 
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious();
-    if (latest > 100 && latest > previous) {
-      setHidden(true);
-      setMenuOpen(false);
-    } else {
-      setHidden(false);
-    }
-  });
-
-  // Close menu on scroll
+  // Batch scroll state updates into animation frames and avoid layout measurements.
   useEffect(() => {
-    const handler = () => { if (menuOpen) setMenuOpen(false); };
+    let frameId = null;
+    const handler = () => {
+      if (frameId !== null) return;
+      frameId = requestAnimationFrame(() => {
+        const latest = window.scrollY;
+        setHidden(latest > 100 && latest > lastScrollY.current);
+        setMenuOpen(false);
+        lastScrollY.current = latest;
+        frameId = null;
+      });
+    };
     window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
-  }, [menuOpen]);
+    return () => {
+      window.removeEventListener("scroll", handler);
+      if (frameId !== null) cancelAnimationFrame(frameId);
+    };
+  }, []);
 
   const links = [
     { label: tx.about, id: "about" },

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kaba-site-dev",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["C:\\Users\\asus\\Kaba\\kaba-site\\node_modules\\vite\\bin\\vite.js", "C:\\Users\\asus\\Kaba\\kaba-site"],
+      "port": 5173
+    }
+  ]
+}

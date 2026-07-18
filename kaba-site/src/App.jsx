@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { lazy, Suspense, useState, useEffect, useContext } from "react";
 import { motion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import AnnouncementBar from "./components/AnnouncementBar";
@@ -10,9 +10,6 @@ import NewArrivals from "./components/NewArrivals";
 import Gallery from "./components/Gallery";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
-import ProductPage from "./components/ProductPage";
-import CartPage from "./components/CartPage";
-import AdminPage from "./components/AdminPage";
 import { LanguageContext } from "./i18n";
 import { RouterProvider, useRouter } from "./router";
 import { CartProvider } from "./cart";
@@ -20,6 +17,13 @@ import { useTrackPageView } from "./pageviews";
 import "./App.css";
 
 const HOME_SECTIONS = ["about", "new-arrivals", "gallery"];
+const ProductPage = lazy(() => import("./components/ProductPage"));
+const CartPage = lazy(() => import("./components/CartPage"));
+const AdminPage = lazy(() => import("./components/AdminPage"));
+
+function PageFallback() {
+  return <div aria-busy="true" style={{ minHeight: "60vh" }} />;
+}
 
 function Home() {
   const { path } = useRouter();
@@ -57,11 +61,28 @@ function Routes() {
   const isAdmin = path === "/admin" || path === "/admin/";
 
   // Admin panel renders standalone, without the storefront chrome
-  if (isAdmin) return <AdminPage />;
+  if (isAdmin) {
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <AdminPage />
+      </Suspense>
+    );
+  }
 
   let page = <Home />;
-  if (productMatch) page = <ProductPage slug={productMatch[1]} />;
-  else if (isCart) page = <CartPage />;
+  if (productMatch) {
+    page = (
+      <Suspense fallback={<PageFallback />}>
+        <ProductPage slug={productMatch[1]} />
+      </Suspense>
+    );
+  } else if (isCart) {
+    page = (
+      <Suspense fallback={<PageFallback />}>
+        <CartPage />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="smooth-scroll-container">

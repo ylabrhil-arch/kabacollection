@@ -45,10 +45,10 @@ export const T = {
       viewAll: "Request a Custom Piece",
       filterAll: "All",
       items: [
-        { slug: "harmony-beige", images: ["/uploads/products/harmony-beige/1.jpeg", "/uploads/products/harmony-beige/2.jpeg", "/uploads/products/harmony-beige/3.jpeg", "/uploads/products/harmony-beige/4.jpeg"], name: "Abaya Harmony — Beige", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Beige", price: "350 MAD", collection: "Harmony" },
-        { slug: "harmony-bleu-gris", images: ["/uploads/products/harmony-bleu-gris/1.jpeg", "/uploads/products/harmony-bleu-gris/2.jpeg", "/uploads/products/harmony-bleu-gris/3.jpeg", "/uploads/products/harmony-bleu-gris/4.jpeg"], name: "Abaya Harmony — Blue Grey", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Blue Grey", price: "350 MAD", collection: "Harmony" },
-        { slug: "harmony-gris", images: ["/uploads/products/harmony-gris/1.jpeg", "/uploads/products/harmony-gris/2.jpeg", "/uploads/products/harmony-gris/3.jpeg"], name: "Abaya Harmony — Grey", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Grey", price: "350 MAD", collection: "Harmony" },
-        { slug: "harmony-rose", images: ["/uploads/products/harmony-rose/1.jpeg", "/uploads/products/harmony-rose/2.jpeg", "/uploads/products/harmony-rose/3.jpeg", "/uploads/products/harmony-rose/4.jpeg"], name: "Abaya Harmony — Rose", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Rose", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-beige", images: ["/uploads/products/harmony-beige/1.webp", "/uploads/products/harmony-beige/2.webp", "/uploads/products/harmony-beige/3.webp", "/uploads/products/harmony-beige/4.webp"], name: "Abaya Harmony — Beige", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Beige", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-bleu-gris", images: ["/uploads/products/harmony-bleu-gris/1.webp", "/uploads/products/harmony-bleu-gris/2.webp", "/uploads/products/harmony-bleu-gris/3.webp", "/uploads/products/harmony-bleu-gris/4.webp"], name: "Abaya Harmony — Blue Grey", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Blue Grey", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-gris", images: ["/uploads/products/harmony-gris/1.webp", "/uploads/products/harmony-gris/2.webp", "/uploads/products/harmony-gris/3.webp"], name: "Abaya Harmony — Grey", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Grey", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-rose", images: ["/uploads/products/harmony-rose/1.webp", "/uploads/products/harmony-rose/2.webp", "/uploads/products/harmony-rose/3.webp", "/uploads/products/harmony-rose/4.webp"], name: "Abaya Harmony — Rose", desc: "Satin-finish abaya with hand-knotted buttons.", tag: "Rose", price: "350 MAD", collection: "Harmony" },
       ],
     },
     product: {
@@ -169,10 +169,10 @@ export const T = {
       viewAll: "Demander une pièce sur mesure",
       filterAll: "Tout",
       items: [
-        { slug: "harmony-beige", images: ["/uploads/products/harmony-beige/1.jpeg", "/uploads/products/harmony-beige/2.jpeg", "/uploads/products/harmony-beige/3.jpeg", "/uploads/products/harmony-beige/4.jpeg"], name: "Abaya Harmony en Beige", desc: "Abaya satinée aux boutons noués à la main.", tag: "Beige", price: "350 MAD", collection: "Harmony" },
-        { slug: "harmony-bleu-gris", images: ["/uploads/products/harmony-bleu-gris/1.jpeg", "/uploads/products/harmony-bleu-gris/2.jpeg", "/uploads/products/harmony-bleu-gris/3.jpeg", "/uploads/products/harmony-bleu-gris/4.jpeg"], name: "Abaya Harmony en Bleu gris", desc: "Abaya satinée aux boutons noués à la main.", tag: "Bleu gris", price: "350 MAD", collection: "Harmony" },
-        { slug: "harmony-gris", images: ["/uploads/products/harmony-gris/1.jpeg", "/uploads/products/harmony-gris/2.jpeg", "/uploads/products/harmony-gris/3.jpeg"], name: "Abaya Harmony en Gris", desc: "Abaya satinée aux boutons noués à la main.", tag: "Gris", price: "350 MAD", collection: "Harmony" },
-        { slug: "harmony-rose", images: ["/uploads/products/harmony-rose/1.jpeg", "/uploads/products/harmony-rose/2.jpeg", "/uploads/products/harmony-rose/3.jpeg", "/uploads/products/harmony-rose/4.jpeg"], name: "Abaya Harmony en Rose", desc: "Abaya satinée aux boutons noués à la main.", tag: "Rose", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-beige", images: ["/uploads/products/harmony-beige/1.webp", "/uploads/products/harmony-beige/2.webp", "/uploads/products/harmony-beige/3.webp", "/uploads/products/harmony-beige/4.webp"], name: "Abaya Harmony en Beige", desc: "Abaya satinée aux boutons noués à la main.", tag: "Beige", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-bleu-gris", images: ["/uploads/products/harmony-bleu-gris/1.webp", "/uploads/products/harmony-bleu-gris/2.webp", "/uploads/products/harmony-bleu-gris/3.webp", "/uploads/products/harmony-bleu-gris/4.webp"], name: "Abaya Harmony en Bleu gris", desc: "Abaya satinée aux boutons noués à la main.", tag: "Bleu gris", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-gris", images: ["/uploads/products/harmony-gris/1.webp", "/uploads/products/harmony-gris/2.webp", "/uploads/products/harmony-gris/3.webp"], name: "Abaya Harmony en Gris", desc: "Abaya satinée aux boutons noués à la main.", tag: "Gris", price: "350 MAD", collection: "Harmony" },
+        { slug: "harmony-rose", images: ["/uploads/products/harmony-rose/1.webp", "/uploads/products/harmony-rose/2.webp", "/uploads/products/harmony-rose/3.webp", "/uploads/products/harmony-rose/4.webp"], name: "Abaya Harmony en Rose", desc: "Abaya satinée aux boutons noués à la main.", tag: "Rose", price: "350 MAD", collection: "Harmony" },
       ],
     },
     product: {

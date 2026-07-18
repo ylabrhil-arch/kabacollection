@@ -57,7 +57,7 @@ export default function Gallery() {
               onClick={() => setSelected(p)}
               style={{ cursor: "pointer" }}
             >
-              <img src={p.src} alt={p.alt} />
+              <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
               <div className="gallery-overlay" />
             </motion.div>
           ))}

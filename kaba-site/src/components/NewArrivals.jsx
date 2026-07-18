@@ -107,9 +107,9 @@ export default function NewArrivals() {
               className="na-card no-underline"
             >
               <div className="na-img-wrap img-container">
-                <img src={item.images[0]} alt={item.name} />
+                <img src={item.images[0]} alt={item.name} loading="lazy" decoding="async" />
                 {item.images[1] && (
-                  <img src={item.images[1]} alt="" aria-hidden="true" className="na-img-hover" loading="lazy" />
+                  <img src={item.images[1]} alt="" aria-hidden="true" className="na-img-hover" loading="lazy" decoding="async" />
                 )}
                 <span className="na-tag">{item.tag}</span>
               </div>

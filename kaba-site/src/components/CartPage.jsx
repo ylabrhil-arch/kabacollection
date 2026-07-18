@@ -141,7 +141,7 @@ export default function CartPage() {
                 className="img-container"
                 style={{ width: 88, aspectRatio: "4 / 5", borderRadius: "10px", background: "var(--color-bg-alt)" }}
               >
-                <img src={item.image} alt={item.name} />
+                <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
               </a>
 
               <div>

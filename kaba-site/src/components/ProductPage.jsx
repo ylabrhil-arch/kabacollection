@@ -80,7 +80,7 @@ export default function ProductPage({ slug }) {
           {/* Images */}
           <div>
             <div className="img-container" style={{ aspectRatio: "4 / 5", borderRadius: "14px", background: "var(--color-bg-alt)" }}>
-              <img src={product.images[mainImg]} alt={product.name} style={{ objectPosition: "50% 20%" }} />
+              <img src={product.images[mainImg]} alt={product.name} fetchPriority="high" style={{ objectPosition: "50% 20%" }} />
             </div>
             <div style={{ display: "flex", gap: "12px", marginTop: "14px", flexWrap: "wrap" }}>
               {product.images.map((src, i) => (
@@ -95,7 +95,7 @@ export default function ProductPage({ slug }) {
                     transition: "border-color 0.2s ease",
                   }}
                 >
-                  <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  <img src={src} alt="" loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 </button>
               ))}
             </div>
@@ -238,7 +238,7 @@ export default function ProductPage({ slug }) {
                 className="no-underline"
               >
                 <div className="img-container" style={{ aspectRatio: "3 / 4", borderRadius: "14px", background: "var(--color-bg-alt)" }}>
-                  <img src={item.images[0]} alt={item.name} />
+                  <img src={item.images[0]} alt={item.name} loading="lazy" decoding="async" />
                 </div>
                 <div style={{ padding: "1rem 0.25rem 0" }}>
                   <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.95rem", color: "var(--color-text)" }}>{item.name}</div>

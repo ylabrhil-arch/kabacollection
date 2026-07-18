@@ -12,10 +12,10 @@ export default function Hero() {
       {/* Full-bleed photograph — a portrait crop is served on mobile, a wide one on desktop */}
       <div className="hero-media">
         <picture>
-          <source media="(max-width: 780px)" srcSet="/uploads/heromobile.jpeg" />
+          <source media="(max-width: 780px)" srcSet="/uploads/heromobile.webp" type="image/webp" />
           <img
             className="hero-img"
-            src="/uploads/heropc.jpeg"
+            src="/uploads/heropc.webp"
             alt={tx.headline}
             fetchPriority="high"
           />
