@@ -36,6 +36,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://gedioyeewbbszjhxtntr.supabase.co" crossorigin />
+  <!-- Warm the font CSS during HTML parse (uses the preconnect above, runs parallel to the JS bundle).
+       main.jsx applies it from cache after first paint, so it stays non-render-blocking. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Cormorant+Garamond:wght@600&family=Jost:wght@300;400;500&display=swap" />
 </head>
 
 <body>
