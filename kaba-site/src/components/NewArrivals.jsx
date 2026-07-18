@@ -11,6 +11,7 @@ export default function NewArrivals() {
   const tx = T[lang].arrivals;
   const { products } = useProducts(lang);
   const [filter, setFilter] = useState("all");
+  const [productsVisible, setProductsVisible] = useState(false);
 
   // Collections present in the data, in product order
   const collections = [...new Set(products.map(p => p.collection).filter(Boolean))];
@@ -27,6 +28,19 @@ export default function NewArrivals() {
   const itemVariants = {
     hidden: { opacity: 0, y: 40 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+  };
+
+  const productVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (index) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.55,
+        delay: index * 0.08,
+        ease: [0.16, 1, 0.3, 1],
+      },
+    }),
   };
 
   return (
@@ -55,7 +69,9 @@ export default function NewArrivals() {
               {[["all", tx.filterAll], ...collections.map(c => [c, c])].map(([key, name]) => (
                 <button
                   key={key}
+                  type="button"
                   onClick={() => setFilter(key)}
+                  aria-pressed={filter === key}
                   className="na-filter"
                   style={{
                     cursor: "pointer",
@@ -75,16 +91,17 @@ export default function NewArrivals() {
         </motion.div>
 
         <motion.div
-          initial="hidden"
-          whileInView="visible"
+          onViewportEnter={() => setProductsVisible(true)}
           viewport={{ once: true, margin: "-100px" }}
-          variants={containerVariants}
           className="na-grid"
         >
-          {filtered.map((item) => (
+          {filtered.map((item, index) => (
             <motion.a
               key={item.slug}
-              variants={itemVariants}
+              custom={index}
+              initial="hidden"
+              animate={productsVisible ? "visible" : "hidden"}
+              variants={productVariants}
               href={`/product/${item.slug}`}
               onClick={e => { e.preventDefault(); navigate(`/product/${item.slug}`); }}
               className="na-card no-underline"
