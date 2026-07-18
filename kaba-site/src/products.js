@@ -12,6 +12,7 @@ function mapRow(row, lang) {
     desc: fr ? row.desc_fr : row.desc_en,
     tag: fr ? row.tag_fr : row.tag_en,
     price: `${Number(row.price)} MAD`,
+    collection: row.collection ?? "",
   };
 }
 

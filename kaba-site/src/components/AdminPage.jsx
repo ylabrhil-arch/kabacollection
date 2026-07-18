@@ -20,7 +20,7 @@ const slugify = (s) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-const EMPTY_FORM = { name_en: "", name_fr: "", desc_en: "", desc_fr: "", tag_en: "", tag_fr: "", price: "" };
+const EMPTY_FORM = { name_en: "", name_fr: "", desc_en: "", desc_fr: "", tag_en: "", tag_fr: "", price: "", collection: "" };
 
 export default function AdminPage() {
   const [session, setSession] = useState(null);
@@ -186,11 +186,13 @@ function Products() {
         <ProductForm
           key={editing.id}
           existing={editing}
+          collections={[...new Set(rows.map(r => r.collection).filter(Boolean))]}
           onSaved={() => { setEditing(null); invalidateProductsCache(); load(); }}
           onCancel={() => setEditing(null)}
         />
       ) : showForm ? (
         <ProductForm
+          collections={[...new Set(rows.map(r => r.collection).filter(Boolean))]}
           onSaved={() => { setShowForm(false); invalidateProductsCache(); load(); }}
           onCancel={() => setShowForm(false)}
         />
@@ -208,7 +210,9 @@ function Products() {
             </div>
             <div>
               <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem" }}>{row.name_en}</div>
-              <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>{row.name_fr} · {row.images?.length ?? 0} photo(s)</div>
+              <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+                {row.collection ? `${row.collection} · ` : ""}{row.name_fr} · {row.images?.length ?? 0} photo(s)
+              </div>
             </div>
             <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem" }}>{Number(row.price)} MAD</div>
             <button onClick={() => { setShowForm(false); setEditing(row); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Edit" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text)", padding: 8 }}>
@@ -225,13 +229,14 @@ function Products() {
   );
 }
 
-function ProductForm({ existing, onSaved, onCancel }) {
+function ProductForm({ existing, collections = [], onSaved, onCancel }) {
   const isEdit = !!existing;
   const [form, setForm] = useState(existing ? {
     name_en: existing.name_en ?? "", name_fr: existing.name_fr ?? "",
     desc_en: existing.desc_en ?? "", desc_fr: existing.desc_fr ?? "",
     tag_en: existing.tag_en ?? "", tag_fr: existing.tag_fr ?? "",
     price: String(existing.price ?? ""),
+    collection: existing.collection ?? "",
   } : EMPTY_FORM);
   const [keptImages, setKeptImages] = useState(existing?.images ?? []);
   const [files, setFiles] = useState([]);
@@ -262,6 +267,7 @@ function ProductForm({ existing, onSaved, onCancel }) {
         desc_en: form.desc_en, desc_fr: form.desc_fr || form.desc_en,
         tag_en: form.tag_en, tag_fr: form.tag_fr || form.tag_en,
         price: Number(form.price) || 0,
+        collection: form.collection.trim(),
         images,
       };
       if (isEdit) {
@@ -304,6 +310,13 @@ function ProductForm({ existing, onSaved, onCancel }) {
         <div><label style={label}>Color tag (English)</label><input style={field} value={form.tag_en} onChange={set("tag_en")} placeholder="Black" /></div>
         <div><label style={label}>Color tag (French)</label><input style={field} value={form.tag_fr} onChange={set("tag_fr")} placeholder="Noir" /></div>
         <div><label style={label}>Price (MAD) *</label><input style={field} type="number" min="0" value={form.price} onChange={set("price")} required placeholder="350" /></div>
+        <div>
+          <label style={label}>Collection</label>
+          <input style={field} value={form.collection} onChange={set("collection")} list="collection-options" placeholder="Harmony" />
+          <datalist id="collection-options">
+            {collections.map(c => <option key={c} value={c} />)}
+          </datalist>
+        </div>
         <div>
           <label style={label}>{isEdit ? "Add more photos" : "Photos * (first photo = cover)"}</label>
           <input style={{ ...field, padding: "9px 14px" }} type="file" accept="image/*" multiple onChange={e => setFiles([...e.target.files])} />

@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
@@ -10,6 +10,11 @@ export default function NewArrivals() {
   const { navigate } = useRouter();
   const tx = T[lang].arrivals;
   const { products } = useProducts(lang);
+  const [filter, setFilter] = useState("all");
+
+  // Collections present in the data, in product order
+  const collections = [...new Set(products.map(p => p.collection).filter(Boolean))];
+  const filtered = filter === "all" ? products : products.filter(p => p.collection === filter);
 
   const whatsappLink = () =>
     `https://wa.me/212619228949?text=${encodeURIComponent("Hi! I'd like to request a custom piece.")}`;
@@ -44,6 +49,29 @@ export default function NewArrivals() {
           </motion.div>
           <motion.h2 variants={itemVariants} className="heading-editorial" style={{ fontSize: "clamp(2.25rem, 4vw, 3.75rem)", marginBottom: "1.25rem" }}>{tx.heading}</motion.h2>
           <motion.p variants={itemVariants} className="text-body" style={{ maxWidth: "600px", margin: "0 auto" }}>{tx.sub}</motion.p>
+
+          {collections.length > 1 && (
+            <motion.div variants={itemVariants} style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10, marginTop: "2rem" }}>
+              {[["all", tx.filterAll], ...collections.map(c => [c, c])].map(([key, name]) => (
+                <button
+                  key={key}
+                  onClick={() => setFilter(key)}
+                  className="na-filter"
+                  style={{
+                    cursor: "pointer",
+                    fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 500,
+                    padding: "10px 24px", borderRadius: 999,
+                    border: "1.5px solid " + (filter === key ? "var(--color-accent)" : "var(--color-surface-border)"),
+                    background: filter === key ? "var(--color-accent)" : "transparent",
+                    color: "var(--color-text)",
+                    transition: "background 0.2s ease, border-color 0.2s ease",
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </motion.div>
+          )}
         </motion.div>
 
         <motion.div
@@ -53,9 +81,9 @@ export default function NewArrivals() {
           variants={containerVariants}
           className="na-grid"
         >
-          {products.map((item, i) => (
+          {filtered.map((item) => (
             <motion.a
-              key={i}
+              key={item.slug}
               variants={itemVariants}
               href={`/product/${item.slug}`}
               onClick={e => { e.preventDefault(); navigate(`/product/${item.slug}`); }}
