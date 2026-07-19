@@ -544,13 +544,38 @@ function DailyBars({ days }) {
   );
 }
 
+function BreakdownCard({ title, entries }) {
+  const max = Math.max(1, ...entries.map(([, c]) => c));
+  return (
+    <div style={{
+      background: "var(--color-bg)", border: "1px solid var(--color-surface-border)",
+      borderRadius: 12, padding: "1.5rem", flex: 1, minWidth: 260,
+    }}>
+      <h3 style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem", marginBottom: "1.25rem" }}>{title}</h3>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {entries.map(([name, count]) => (
+          <div key={name}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-text)" }}>{name}</span>
+              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-text-muted)" }}>{count}</span>
+            </div>
+            <div style={{ height: 6, borderRadius: 999, background: "var(--color-bg-alt)", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(count / max) * 100}%`, background: "var(--color-accent)", borderRadius: 999 }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Analytics() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    supabase.from("page_views").select("path, visitor_id, created_at")
+    supabase.from("page_views").select("*")
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(5000)
@@ -596,6 +621,27 @@ function Analytics() {
   const topPages = Object.entries(pathCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const topMax = Math.max(1, ...topPages.map(([, c]) => c));
 
+  // Country + OS breakdowns (columns exist once migration-visitor-info.sql has run;
+  // older rows without them are grouped as "Unknown")
+  const countBy = (key) => {
+    const acc = {};
+    rows.forEach(r => { const v = r[key] || ""; acc[v] = (acc[v] || 0) + 1; });
+    return Object.entries(acc).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  };
+  const countryName = (code) => {
+    if (!code) return "Unknown";
+    try { return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code; }
+    catch { return code; }
+  };
+  const countryFlag = (code) =>
+    /^[A-Za-z]{2}$/.test(code)
+      ? code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0))) + " "
+      : "";
+  const topCountries = countBy("country").map(([code, count]) => [countryFlag(code) + countryName(code), count]);
+  const topOs = countBy("os").map(([os, count]) => [os || "Unknown", count]);
+  // Hide the cards until there's real data (i.e. before the migration + first tracked visits)
+  const hasVisitorInfo = rows.some(r => r.country || r.os);
+
   return (
     <>
       <h2 className="heading-editorial" style={{ fontSize: "1.4rem", marginBottom: "1.5rem" }}>Analytics (last 30 days)</h2>
@@ -636,6 +682,13 @@ function Analytics() {
               ))}
             </div>
           </div>
+
+          {hasVisitorInfo && (
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: "2rem" }}>
+              <BreakdownCard title="Top countries" entries={topCountries} />
+              <BreakdownCard title="Operating systems" entries={topOs} />
+            </div>
+          )}
         </>
       )}
     </>

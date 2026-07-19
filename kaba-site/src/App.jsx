@@ -9,6 +9,7 @@ import NewArrivals from "./components/NewArrivals";
 import Gallery from "./components/Gallery";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import NotFoundPage from "./components/NotFoundPage";
 import { LanguageContext } from "./i18n";
 import { RouterProvider, useRouter } from "./router";
 import { CartProvider } from "./cart";
@@ -24,25 +25,6 @@ const AdminPage = lazy(() => import("./components/AdminPage"));
 
 function PageFallback() {
   return <div aria-busy="true" style={{ minHeight: "60vh" }} />;
-}
-
-function NotFoundPage() {
-  const { lang } = useContext(LanguageContext);
-  const french = lang === "fr";
-  return (
-    <main style={{ minHeight: "60vh", padding: "120px 2rem", textAlign: "center" }}>
-      <p className="pill-tag" style={{ marginBottom: "1.5rem" }}>404</p>
-      <h1 className="heading-editorial" style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)", marginBottom: "1.25rem" }}>
-        {french ? "Page introuvable" : "Page not found"}
-      </h1>
-      <p className="text-body" style={{ marginBottom: "2rem" }}>
-        {french ? "Cette page n’existe pas ou a été déplacée." : "This page does not exist or has been moved."}
-      </p>
-      <a href="/" className="btn-pill btn-pill-outline no-underline">
-        {french ? "Retour à l’accueil" : "Back to home"}
-      </a>
-    </main>
-  );
 }
 
 function Home() {

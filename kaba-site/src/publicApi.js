@@ -31,6 +31,21 @@ export async function fetchPublicProducts(signal) {
 }
 
 export async function recordPublicPageView(pageView) {
+  // Prefer the /api/track function: it enriches the view with the visitor's
+  // country and OS (known only server-side). Falls back to a direct insert
+  // when the function isn't available (e.g. local dev).
+  try {
+    const response = await fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(pageView),
+      keepalive: true,
+    });
+    if (response.ok) return;
+  } catch {
+    // fall through to the direct insert
+  }
+
   if (!configured) return;
 
   const url = new URL("/rest/v1/page_views", supabaseUrl);
