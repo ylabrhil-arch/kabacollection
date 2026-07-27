@@ -24,38 +24,54 @@ function mapRow(row, lang) {
   };
 }
 
-let cache = null; // raw rows, shared across components for the session
+let cache = null;    // raw rows, shared across components for the session
+let inflight = null; // shared request, so multiple consumers fetch only once
 
-export function useProducts(lang) {
-  const staticItems = T[lang].arrivals.items;
+function loadRows() {
+  if (cache) return Promise.resolve(cache);
+  if (!inflight) {
+    inflight = fetchPublicProducts()
+      .then((data) => {
+        inflight = null;
+        if (Array.isArray(data) && data.length > 0) cache = data;
+        return cache; // null when unreachable/empty, so callers keep the fallback
+      })
+      .catch((error) => {
+        inflight = null;
+        throw error;
+      });
+  }
+  return inflight;
+}
+
+/* Raw Supabase rows, shared by the storefront and the SEO tags. */
+export function useProductRows() {
   const [rows, setRows] = useState(cache);
 
   useEffect(() => {
     if (cache) return;
-    const controller = new AbortController();
+    let cancelled = false;
 
-    const loadProducts = async () => {
-      try {
-        const data = await fetchPublicProducts(controller.signal);
-        if (controller.signal.aborted || data.length === 0) return;
-        cache = data;
-        setRows(data);
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.warn("product loading failed:", error.message);
-        }
-      }
-    };
+    loadRows()
+      .then((data) => { if (!cancelled && data) setRows(data); })
+      .catch((error) => { console.warn("product loading failed:", error.message); });
 
-    loadProducts();
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, []);
 
+  return { rows: rows ?? [], loaded: !!rows };
+}
+
+export function useProducts(lang) {
+  const staticItems = T[lang].arrivals.items;
+  const { rows, loaded } = useProductRows();
+
   // Fall back to the built-in list until Supabase is configured and reachable
-  const products = rows ? rows.map(r => mapRow(r, lang)) : staticItems;
-  return { products, live: !!rows };
+  const products = loaded ? rows.map(r => mapRow(r, lang)) : staticItems;
+  return { products, live: loaded };
 }
 
 export function invalidateProductsCache() {
   cache = null;
+  inflight = null;
 }

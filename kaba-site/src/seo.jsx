@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { SITE, getSeoMetadata, getStructuredData } from "../seo.config";
+import { useEffect, useMemo } from "react";
+import { SITE, getSeoMetadata, getStructuredData, isProductPath, seoProductFromRow } from "../seo.config";
+import { useProductRows } from "./products";
 
 function upsertMeta(attribute, key, content) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
@@ -25,9 +26,14 @@ function upsertCanonical(href) {
   element.setAttribute("href", href);
 }
 
-function usePageSeo(path, lang) {
+function usePageSeo(path, lang, products, productsLoaded) {
   useEffect(() => {
-    const metadata = getSeoMetadata(path, lang);
+    // On a product page, wait for the live catalogue before touching the head —
+    // otherwise an unknown slug would briefly be tagged "Page Not Found"/noindex,
+    // overwriting the correct prerendered tags.
+    if (isProductPath(path) && !productsLoaded) return;
+
+    const metadata = getSeoMetadata(path, lang, products);
     const structuredData = getStructuredData(metadata);
 
     document.documentElement.lang = lang;
@@ -66,10 +72,12 @@ function usePageSeo(path, lang) {
       document.head.appendChild(script);
     }
     script.textContent = JSON.stringify(structuredData).replace(/</g, "\\u003c");
-  }, [path, lang]);
+  }, [path, lang, products, productsLoaded]);
 }
 
 export default function Seo({ path, lang }) {
-  usePageSeo(path, lang);
+  const { rows, loaded } = useProductRows();
+  const products = useMemo(() => rows.map(seoProductFromRow), [rows]);
+  usePageSeo(path, lang, products, loaded);
   return null;
 }

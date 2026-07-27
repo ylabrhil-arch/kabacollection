@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { SITE, SEO_PRODUCTS, getSeoMetadata, getStructuredData } from './seo.config.js'
+import { SITE, getSeoMetadata, getStructuredData, seoProductFromRow } from './seo.config.js'
 
 function escapeHtml(value) {
   return String(value)
@@ -75,15 +75,47 @@ function renderSeoHtml(baseHtml, metadata) {
   return html
 }
 
-function prerenderSeoRoutes() {
+// Pull the live catalogue so every product — including ones added through the
+// admin panel — gets a prerendered page and a sitemap entry.
+async function fetchSeoProducts(env) {
+  const supabaseUrl = env.VITE_SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  const anonKey = env.VITE_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !anonKey) {
+    console.warn('[seo] Supabase env vars missing — product pages will not be prerendered.')
+    return []
+  }
+
+  try {
+    const url = new URL('/rest/v1/products', supabaseUrl)
+    url.searchParams.set('select', '*')
+    url.searchParams.set('order', 'sort_order.asc,created_at.asc')
+
+    const response = await fetch(url, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+    const rows = await response.json()
+    const products = rows.filter((row) => row?.slug).map(seoProductFromRow)
+    console.log(`[seo] Prerendering ${products.length} product page(s) from Supabase.`)
+    return products
+  } catch (error) {
+    console.warn(`[seo] Could not load products for prerendering (${error.message}).`)
+    return []
+  }
+}
+
+function prerenderSeoRoutes(env) {
   return {
     name: 'prerender-seo-routes',
     apply: 'build',
     async closeBundle() {
+      const products = await fetchSeoProducts(env)
       const outputDir = resolve('dist')
       const indexPath = resolve(outputDir, 'index.html')
       const baseHtml = await readFile(indexPath, 'utf8')
-      await writeFile(indexPath, renderSeoHtml(baseHtml, getSeoMetadata('/', 'en')))
+      await writeFile(indexPath, renderSeoHtml(baseHtml, getSeoMetadata('/', 'en', products)))
 
       const routes = [
         '/about',
@@ -91,18 +123,18 @@ function prerenderSeoRoutes() {
         '/gallery',
         '/cart',
         '/admin',
-        ...SEO_PRODUCTS.map((product) => `/product/${product.slug}`),
+        ...products.map((product) => `/product/${product.slug}`),
       ]
 
       for (const route of routes) {
         const routePath = resolve(outputDir, `${route.slice(1)}.html`)
         await mkdir(resolve(routePath, '..'), { recursive: true })
-        await writeFile(routePath, renderSeoHtml(baseHtml, getSeoMetadata(route, 'en')))
+        await writeFile(routePath, renderSeoHtml(baseHtml, getSeoMetadata(route, 'en', products)))
       }
 
       const sitemapUrls = [
         `${SITE.url}/`,
-        ...SEO_PRODUCTS.map((product) => `${SITE.url}/product/${product.slug}`),
+        ...products.map((product) => `${SITE.url}/product/${product.slug}`),
       ]
       const sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -144,6 +176,9 @@ function inlineAppCss() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), inlineAppCss(), prerenderSeoRoutes()],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react(), inlineAppCss(), prerenderSeoRoutes(env)],
+  }
 })

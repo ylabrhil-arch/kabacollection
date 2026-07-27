@@ -8,76 +8,38 @@ export const SITE = {
   phone: "+212619228949",
 };
 
-export const SEO_PRODUCTS = [
-  {
-    slug: "harmony-beige",
-    collection: "Harmony",
-    name: { en: "Abaya Harmony — Beige", fr: "Abaya Harmony — Beige" },
-    description: {
-      en: "Satin-finish beige abaya with hand-knotted buttons, designed and made to order in Morocco.",
-      fr: "Abaya beige à finition satinée avec boutons noués à la main, conçue et réalisée sur commande au Maroc.",
-    },
-    image: "/uploads/products/harmony-beige/1.webp",
-    price: 379,
-  },
-  {
-    slug: "harmony-bleu-gris",
-    collection: "Harmony",
-    name: { en: "Abaya Harmony — Blue Grey", fr: "Abaya Harmony — Bleu gris" },
-    description: {
-      en: "Satin-finish blue-grey abaya with hand-knotted buttons, designed and made to order in Morocco.",
-      fr: "Abaya bleu gris à finition satinée avec boutons noués à la main, conçue et réalisée sur commande au Maroc.",
-    },
-    image: "/uploads/products/harmony-bleu-gris/1.webp",
-    price: 379,
-  },
-  {
-    slug: "harmony-gris",
-    collection: "Harmony",
-    name: { en: "Abaya Harmony — Grey", fr: "Abaya Harmony — Gris" },
-    description: {
-      en: "Satin-finish grey abaya with hand-knotted buttons, designed and made to order in Morocco.",
-      fr: "Abaya grise à finition satinée avec boutons noués à la main, conçue et réalisée sur commande au Maroc.",
-    },
-    image: "/uploads/products/harmony-gris/1.webp",
-    price: 379,
-  },
-  {
-    slug: "harmony-rose",
-    collection: "Harmony",
-    name: { en: "Abaya Harmony — Rose", fr: "Abaya Harmony — Rose" },
-    description: {
-      en: "Satin-finish rose abaya with hand-knotted buttons, designed and made to order in Morocco.",
-      fr: "Abaya rose à finition satinée avec boutons noués à la main, conçue et réalisée sur commande au Maroc.",
-    },
-    image: "/uploads/products/harmony-rose/1.webp",
-    price: 379,
-  },
-  {
-    slug: "abaya-aura-green",
-    collection: "Aura",
-    name: { en: "Abaya Aura — Green", fr: "Abaya Aura — Vert" },
-    description: {
-      en: "Elegant green Aura abaya, designed and handcrafted to order in Morocco by KABA Collection.",
-      fr: "Élégante abaya Aura verte, conçue et confectionnée sur commande au Maroc par KABA Collection.",
-    },
-    image: "https://gedioyeewbbszjhxtntr.supabase.co/storage/v1/object/public/product-images/abaya-aura-green/1784112348285-0.jpeg",
-    price: 379,
-  },
-  {
-    slug: "abaya-aura-burgundy",
-    collection: "Aura",
-    name: { en: "Abaya Aura — Burgundy", fr: "Abaya Aura — Bordeaux" },
-    description: {
-      en: "Elegant burgundy Aura abaya, designed and handcrafted to order in Morocco by KABA Collection.",
-      fr: "Élégante abaya Aura bordeaux, conçue et confectionnée sur commande au Maroc par KABA Collection.",
-    },
-    image: "https://gedioyeewbbszjhxtntr.supabase.co/storage/v1/object/public/product-images/abaya-aura-burgundy/1784112452792-0.jpeg",
-    price: 379,
-  },
-];
-
 export const HOME_PATHS = ["/", "/about", "/new-arrivals", "/gallery"];
+
+// Product photos under /uploads are served as .webp (see products.js)
+function optimizedImageUrl(url) {
+  if (typeof url !== "string") return url;
+  return url.startsWith("/uploads/products/")
+    ? url.replace(/\.jpe?g$/i, ".webp")
+    : url;
+}
+
+/**
+ * Build SEO metadata for one product straight from its Supabase row, so
+ * products added through the admin panel are covered automatically.
+ */
+export function seoProductFromRow(row) {
+  const nameEn = row.name_en || row.name_fr || row.slug;
+  const nameFr = row.name_fr || nameEn;
+  const collection = row.collection || "";
+  const image = optimizedImageUrl((row.images ?? [])[0]);
+
+  return {
+    slug: row.slug,
+    collection,
+    name: { en: nameEn, fr: nameFr },
+    description: {
+      en: row.desc_en || `${nameEn} — designed and made to order in Morocco by KABA Collection.`,
+      fr: row.desc_fr || `${nameFr} — conçue et réalisée sur commande au Maroc par KABA Collection.`,
+    },
+    image: image || SITE.socialImage,
+    price: Number(row.price) || 0,
+  };
+}
 
 export function absoluteUrl(value) {
   return new URL(value, SITE.url).href;
@@ -88,12 +50,16 @@ export function normalizePath(path = "/") {
   return path.replace(/\/+$/, "") || "/";
 }
 
-export function getSeoMetadata(path, lang = "en") {
+export function isProductPath(path) {
+  return /^\/product\/[\w-]+$/.test(normalizePath(path));
+}
+
+export function getSeoMetadata(path, lang = "en", products = []) {
   const normalizedPath = normalizePath(path);
   const isFrench = lang === "fr";
   const productMatch = normalizedPath.match(/^\/product\/([\w-]+)$/);
   const product = productMatch
-    ? SEO_PRODUCTS.find((item) => item.slug === productMatch[1])
+    ? products.find((item) => item.slug === productMatch[1])
     : null;
 
   if (product) {
@@ -201,7 +167,7 @@ export function getStructuredData(metadata) {
           image: [metadata.image],
           sku: metadata.product.slug,
           brand: { "@id": `${SITE.url}/#organization` },
-          category: `Abaya > ${metadata.product.collection}`,
+          category: metadata.product.collection || "Abaya",
           offers: {
             "@type": "Offer",
             url: metadata.canonical,
