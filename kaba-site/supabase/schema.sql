@@ -13,6 +13,7 @@ create table if not exists products (
   tag_fr text not null default '',
   price numeric not null default 0,
   images text[] not null default '{}',
+  sizes text[] not null default array['S', 'M', 'L', 'XL']::text[],
   sort_order int not null default 0,
   created_at timestamptz not null default now()
 );

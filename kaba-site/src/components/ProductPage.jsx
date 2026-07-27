@@ -5,7 +5,7 @@ import { useRouter } from "../router";
 import { useCart } from "../cart";
 import { useProducts } from "../products";
 
-const SIZES = ["S", "M", "L", "XL"];
+const DEFAULT_SIZES = ["S", "M", "L", "XL"];
 
 export default function ProductPage({ slug }) {
   const { lang } = useContext(LanguageContext);
@@ -45,6 +45,7 @@ export default function ProductPage({ slug }) {
   }
 
   const related = items.filter(p => p.slug !== slug);
+  const availableSizes = product.sizes?.length ? product.sizes : DEFAULT_SIZES;
 
   const handleAddToCart = () => {
     if (!size) {
@@ -115,12 +116,12 @@ export default function ProductPage({ slug }) {
             {/* Size */}
             <p style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.95rem", marginBottom: "0.9rem" }}>{tx.size}</p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              {SIZES.map(s => (
+              {availableSizes.map(s => (
                 <button
                   key={s}
                   onClick={() => { setSize(s === size ? null : s); setShowSizeWarning(false); }}
                   style={{
-                    width: "48px", height: "48px", borderRadius: "50%",
+                    minWidth: "48px", height: "48px", padding: "0 14px", borderRadius: "999px",
                     fontFamily: "var(--font-sans)", fontSize: "0.85rem", cursor: "pointer",
                     border: s === size ? "1.5px solid var(--color-text)" : "1.5px solid var(--color-surface-border)",
                     background: s === size ? "var(--color-accent)" : "transparent",
@@ -211,10 +212,14 @@ export default function ProductPage({ slug }) {
             ) : (
               <table style={{ borderCollapse: "collapse", width: "100%", maxWidth: "560px" }}>
                 <tbody>
-                  {tx.specs.map(([k, v]) => (
+                  {tx.specs.map(([k, v], index) => (
                     <tr key={k} style={{ borderBottom: "1px solid var(--color-surface-border)" }}>
                       <td style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.88rem", padding: "12px 24px 12px 0", whiteSpace: "nowrap" }}>{k}</td>
-                      <td className="text-body" style={{ fontSize: "0.88rem", padding: "12px 0" }}>{v}</td>
+                      <td className="text-body" style={{ fontSize: "0.88rem", padding: "12px 0" }}>
+                        {index === tx.specs.length - 1
+                          ? `${availableSizes.join(" · ")} · ${tx.customSize}`
+                          : v}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

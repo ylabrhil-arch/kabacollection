@@ -20,7 +20,14 @@ const slugify = (s) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-const EMPTY_FORM = { name_en: "", name_fr: "", desc_en: "", desc_fr: "", tag_en: "", tag_fr: "", price: "", collection: "" };
+const STANDARD_SIZES = ["S", "M", "L", "XL", "XXL"];
+const LEGACY_SIZES = STANDARD_SIZES.slice(0, 4);
+const EMPTY_FORM = {
+  name_en: "", name_fr: "", desc_en: "", desc_fr: "", tag_en: "", tag_fr: "",
+  price: "", collection: "", sizes: STANDARD_SIZES,
+};
+
+const normalizeSize = (value) => value.trim().replace(/\s+/g, " ").toUpperCase();
 
 export default function AdminPage() {
   const [session, setSession] = useState(null);
@@ -213,6 +220,9 @@ function Products() {
               <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
                 {row.collection ? `${row.collection} · ` : ""}{row.name_fr} · {row.images?.length ?? 0} photo(s)
               </div>
+              <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: 3 }}>
+                Sizes: {(row.sizes?.length ? row.sizes : LEGACY_SIZES).join(" · ")}
+              </div>
             </div>
             <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem" }}>{Number(row.price)} MAD</div>
             <button onClick={() => { setShowForm(false); setEditing(row); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Edit" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text)", padding: 8 }}>
@@ -237,18 +247,37 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
     tag_en: existing.tag_en ?? "", tag_fr: existing.tag_fr ?? "",
     price: String(existing.price ?? ""),
     collection: existing.collection ?? "",
+    sizes: existing.sizes?.length ? existing.sizes : LEGACY_SIZES,
   } : EMPTY_FORM);
   const [keptImages, setKeptImages] = useState(existing?.images ?? []);
   const [files, setFiles] = useState([]);
+  const [newSize, setNewSize] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
 
   const removeKept = (url) => setKeptImages(imgs => imgs.filter(u => u !== url));
+  const toggleSize = (size) => {
+    setForm(f => ({
+      ...f,
+      sizes: f.sizes.includes(size)
+        ? f.sizes.filter(item => item !== size)
+        : [...f.sizes, size],
+    }));
+    setError(null);
+  };
+  const addCustomSize = () => {
+    const size = normalizeSize(newSize);
+    if (!size) return;
+    setForm(f => ({ ...f, sizes: f.sizes.includes(size) ? f.sizes : [...f.sizes, size] }));
+    setNewSize("");
+    setError(null);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     if (keptImages.length + files.length === 0) { setError("Please keep or add at least one photo."); return; }
+    if (form.sizes.length === 0) { setError("Please select or add at least one available size."); return; }
     setBusy(true); setError(null);
     try {
       const slug = isEdit ? existing.slug : (slugify(form.name_en) || `product-${Date.now()}`);
@@ -271,6 +300,7 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
         tag_en: form.tag_en, tag_fr: form.tag_fr || form.tag_en,
         price: Number(form.price) || 0,
         collection: form.collection.trim(),
+        sizes: form.sizes,
         images,
       };
       if (isEdit) {
@@ -319,6 +349,74 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
           <datalist id="collection-options">
             {collections.map(c => <option key={c} value={c} />)}
           </datalist>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <label style={label}>Available sizes *</label>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {STANDARD_SIZES.map(size => {
+              const selected = form.sizes.includes(size);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => toggleSize(size)}
+                  aria-pressed={selected}
+                  style={{
+                    minWidth: 52, padding: "9px 14px", borderRadius: 999, cursor: "pointer",
+                    border: `1.5px solid ${selected ? "var(--color-text)" : "var(--color-surface-border)"}`,
+                    background: selected ? "var(--color-accent)" : "transparent",
+                    color: "var(--color-text)", fontFamily: "var(--font-sans)", fontSize: "0.82rem",
+                  }}
+                >
+                  {size}
+                </button>
+              );
+            })}
+            {form.sizes.filter(size => !STANDARD_SIZES.includes(size)).map(size => (
+              <button
+                key={size}
+                type="button"
+                onClick={() => toggleSize(size)}
+                aria-label={`Remove size ${size}`}
+                title="Click to remove"
+                style={{
+                  padding: "9px 14px", borderRadius: 999, cursor: "pointer",
+                  border: "1.5px solid var(--color-text)", background: "var(--color-accent)",
+                  color: "var(--color-text)", fontFamily: "var(--font-sans)", fontSize: "0.82rem",
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                }}
+              >
+                {size} <X size={12} />
+              </button>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 10, maxWidth: 360 }}>
+            <input
+              style={field}
+              value={newSize}
+              onChange={e => setNewSize(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addCustomSize();
+                }
+              }}
+              maxLength={20}
+              placeholder="Custom size (for example 3XL)"
+              aria-label="Custom product size"
+            />
+            <button
+              type="button"
+              onClick={addCustomSize}
+              className="btn-pill btn-pill-outline"
+              style={{ cursor: "pointer", flexShrink: 0, padding: "10px 16px" }}
+            >
+              <Plus size={14} /> Add
+            </button>
+          </div>
+          <p className="text-body" style={{ fontSize: "0.75rem", marginTop: 7 }}>
+            Select every size customers can order. Click a selected size to remove it.
+          </p>
         </div>
         <div>
           <label style={label}>{isEdit ? "Add more photos" : "Photos * (first photo = cover)"}</label>
