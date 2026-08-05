@@ -48,6 +48,7 @@ export default function ProductPage({ slug }) {
   const availableSizes = product.sizes?.length ? product.sizes : DEFAULT_SIZES;
 
   const handleAddToCart = () => {
+    if (product.soldOut) return;
     if (!size) {
       setShowSizeWarning(true);
       return;
@@ -103,7 +104,14 @@ export default function ProductPage({ slug }) {
 
           {/* Details */}
           <div>
-            <span className="pill-tag" style={{ marginBottom: "1.25rem" }}>{product.tag}</span>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: "1.25rem" }}>
+              <span className="pill-tag">{product.tag}</span>
+              {product.soldOut && (
+                <span className="pill-tag" style={{ background: "var(--color-text)", color: "var(--color-bg)" }}>
+                  {tx.soldOut}
+                </span>
+              )}
+            </div>
             <h1 className="heading-editorial" style={{ fontSize: "clamp(1.9rem, 3vw, 2.75rem)", margin: "0.75rem 0 1.25rem" }}>
               {product.name}
             </h1>
@@ -113,6 +121,37 @@ export default function ProductPage({ slug }) {
 
             <div style={{ height: 1, background: "var(--color-surface-border)", margin: "1.75rem 0" }} />
 
+            {product.soldOut ? (
+              <>
+                <p className="text-body" style={{ fontSize: "0.9rem", marginBottom: "1.5rem" }}>{tx.soldOutNote}</p>
+                <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    disabled
+                    className="btn-pill"
+                    style={{
+                      padding: "16px 40px",
+                      border: "1.5px solid var(--color-surface-border)",
+                      background: "var(--color-bg-alt)",
+                      color: "var(--color-text-muted)",
+                      cursor: "not-allowed",
+                    }}
+                  >
+                    {tx.soldOut}
+                  </button>
+                  <a
+                    href={`https://wa.me/212619228949?text=${encodeURIComponent(`${product.name} — ${tx.soldOut}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-pill btn-pill-outline no-underline"
+                    style={{ padding: "16px 32px" }}
+                  >
+                    {tx.soldOutCta}
+                  </a>
+                </div>
+              </>
+            ) : (
+            <>
             {/* Size */}
             <p style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.95rem", marginBottom: "0.9rem" }}>{tx.size}</p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -167,6 +206,8 @@ export default function ProductPage({ slug }) {
                 </a>
               )}
             </div>
+            </>
+            )}
 
             <div style={{ height: 1, background: "var(--color-surface-border)", margin: "1.75rem 0" }} />
 

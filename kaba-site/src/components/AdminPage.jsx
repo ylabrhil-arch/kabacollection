@@ -24,7 +24,7 @@ const STANDARD_SIZES = ["S", "M", "L", "XL", "XXL"];
 const LEGACY_SIZES = STANDARD_SIZES.slice(0, 4);
 const EMPTY_FORM = {
   name_en: "", name_fr: "", desc_en: "", desc_fr: "", tag_en: "", tag_fr: "",
-  price: "", collection: "", sizes: STANDARD_SIZES,
+  price: "", collection: "", sizes: STANDARD_SIZES, sold_out: false,
 };
 
 const normalizeSize = (value) => value.trim().replace(/\s+/g, " ").toUpperCase();
@@ -216,7 +216,17 @@ function Products() {
               {row.images?.[0] && <img src={row.images[0]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
             </div>
             <div>
-              <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem" }}>{row.name_en}</div>
+              <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                {row.name_en}
+                {row.sold_out && (
+                  <span style={{
+                    fontSize: "0.65rem", fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase",
+                    background: "var(--color-text)", color: "var(--color-bg)", padding: "3px 9px", borderRadius: 999,
+                  }}>
+                    Sold out
+                  </span>
+                )}
+              </div>
               <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
                 {row.collection ? `${row.collection} · ` : ""}{row.name_fr} · {row.images?.length ?? 0} photo(s)
               </div>
@@ -248,6 +258,7 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
     price: String(existing.price ?? ""),
     collection: existing.collection ?? "",
     sizes: existing.sizes?.length ? existing.sizes : LEGACY_SIZES,
+    sold_out: existing.sold_out === true,
   } : EMPTY_FORM);
   const [keptImages, setKeptImages] = useState(existing?.images ?? []);
   const [files, setFiles] = useState([]);
@@ -301,6 +312,7 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
         price: Number(form.price) || 0,
         collection: form.collection.trim(),
         sizes: form.sizes,
+        sold_out: form.sold_out,
         images,
       };
       if (isEdit) {
@@ -349,6 +361,19 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
           <datalist id="collection-options">
             {collections.map(c => <option key={c} value={c} />)}
           </datalist>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <label style={{ ...label, display: "flex", alignItems: "center", gap: 10, cursor: "pointer", margin: "16px 0 0" }}>
+            <input
+              type="checkbox"
+              checked={form.sold_out}
+              onChange={(e) => setForm(f => ({ ...f, sold_out: e.target.checked }))}
+              style={{ width: 16, height: 16, accentColor: "var(--color-text)", cursor: "pointer" }}
+            />
+            <span style={{ fontSize: "0.85rem", color: "var(--color-text)" }}>
+              Sold out — shown on the site but cannot be added to cart
+            </span>
+          </label>
         </div>
         <div style={{ gridColumn: "1 / -1" }}>
           <label style={label}>Available sizes *</label>

@@ -38,6 +38,7 @@ export function seoProductFromRow(row) {
     },
     image: image || SITE.socialImage,
     price: Number(row.price) || 0,
+    soldOut: row.sold_out === true,
   };
 }
 
@@ -173,7 +174,9 @@ export function getStructuredData(metadata) {
             url: metadata.canonical,
             priceCurrency: "MAD",
             price: String(metadata.product.price),
-            availability: "https://schema.org/PreOrder",
+            availability: metadata.product.soldOut
+              ? "https://schema.org/OutOfStock"
+              : "https://schema.org/PreOrder",
             itemCondition: "https://schema.org/NewCondition",
           },
         },

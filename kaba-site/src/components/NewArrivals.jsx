@@ -68,12 +68,13 @@ export default function NewArrivals() {
               className="na-card na-card-enter no-underline"
               style={{ animationDelay: `${index * 0.08}s` }}
             >
-              <div className="na-img-wrap img-container">
+              <div className={`na-img-wrap img-container${item.soldOut ? " na-sold-out" : ""}`}>
                 <img src={item.images[0]} alt={item.name} loading="lazy" decoding="async" />
                 {item.images[1] && (
                   <img src={item.images[1]} alt="" aria-hidden="true" className="na-img-hover" loading="lazy" decoding="async" />
                 )}
                 <span className="na-tag">{item.tag}</span>
+                {item.soldOut && <span className="na-soldout-badge">{T[lang].product.soldOut}</span>}
               </div>
               <div className="na-meta">
                 <div>
@@ -125,6 +126,25 @@ export default function NewArrivals() {
           aspect-ratio: 3 / 4;
           background: var(--color-bg-alt);
           border-radius: 14px;
+        }
+        /* Sold-out cards stay visible but read as unavailable */
+        .na-sold-out img {
+          filter: grayscale(0.55);
+          opacity: 0.72;
+        }
+        .na-soldout-badge {
+          position: absolute;
+          bottom: 1rem; left: 1rem;
+          font-family: var(--font-sans);
+          font-size: 0.7rem;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--color-bg);
+          background: var(--color-text);
+          padding: 6px 14px;
+          border-radius: 999px;
+          z-index: 10;
         }
         .na-tag {
           position: absolute;

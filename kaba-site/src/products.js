@@ -21,6 +21,7 @@ function mapRow(row, lang) {
     price: `${Number(row.price)} MAD`,
     collection: row.collection ?? "",
     sizes: row.sizes ?? [],
+    soldOut: row.sold_out === true,
   };
 }
 
