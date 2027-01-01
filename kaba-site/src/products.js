@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { T } from "./i18n";
 import { fetchPublicProducts } from "./publicApi";
 
@@ -12,6 +12,8 @@ function optimizedImageUrl(url) {
 // Map a DB row to the shape components already use
 function mapRow(row, lang) {
   const fr = lang === "fr";
+  // French falls back to English so a half-filled product never shows a gap
+  const text = (key) => (fr && row[`${key}_fr`]) || row[`${key}_en`] || "";
   return {
     slug: row.slug,
     images: (row.images ?? []).map(optimizedImageUrl),
@@ -22,57 +24,79 @@ function mapRow(row, lang) {
     collection: row.collection ?? "",
     sizes: row.sizes ?? [],
     soldOut: row.sold_out === true,
+    longDesc: text("long_desc"),
+    fabric: text("fabric"),
+    details: text("details"),
   };
 }
 
-let cache = null;    // raw rows, shared across components for the session
-let inflight = null; // shared request, so multiple consumers fetch only once
+export const mapRows = (rows, lang) => rows.map(r => mapRow(r, lang));
 
-function loadRows() {
-  if (cache) return Promise.resolve(cache);
-  if (!inflight) {
-    inflight = fetchPublicProducts()
-      .then((data) => {
-        inflight = null;
-        if (Array.isArray(data) && data.length > 0) cache = data;
-        return cache; // null when unreachable/empty, so callers keep the fallback
-      })
-      .catch((error) => {
-        inflight = null;
-        throw error;
-      });
-  }
-  return inflight;
+/* One catalogue shared by every component, so a refresh updates them all.
+   status: "idle" | "ready" | "empty" (not configured / no rows) | "failed" */
+const IDLE = { rows: null, status: "idle" };
+let store = IDLE;
+let inflight = null; // shared request, so multiple consumers fetch only once
+const listeners = new Set();
+
+function setStore(next) {
+  store = next;
+  listeners.forEach(notify => notify());
 }
+
+function subscribe(notify) {
+  listeners.add(notify);
+  return () => listeners.delete(notify);
+}
+
+/* Fetches the live catalogue. Resolves to the rows, or null when unavailable.
+   Rows already on screen are kept if the request fails. */
+export function refreshProducts() {
+  if (inflight) return inflight;
+
+  const request = fetchPublicProducts()
+    .then((data) => {
+      const rows = Array.isArray(data) && data.length > 0 ? data : null;
+      if (inflight === request) setStore({ rows, status: rows ? "ready" : "empty" });
+      return rows;
+    })
+    .catch((error) => {
+      console.warn("product loading failed:", error.message);
+      if (inflight === request && !store.rows) setStore({ rows: null, status: "failed" });
+      return null;
+    })
+    .finally(() => { if (inflight === request) inflight = null; });
+
+  inflight = request;
+  return request;
+}
+
+const NO_ROWS = [];
 
 /* Raw Supabase rows, shared by the storefront and the SEO tags. */
 export function useProductRows() {
-  const [rows, setRows] = useState(cache);
+  const { rows, status } = useSyncExternalStore(subscribe, () => store);
 
   useEffect(() => {
-    if (cache) return;
-    let cancelled = false;
-
-    loadRows()
-      .then((data) => { if (!cancelled && data) setRows(data); })
-      .catch((error) => { console.warn("product loading failed:", error.message); });
-
-    return () => { cancelled = true; };
+    if (!store.rows) refreshProducts();
   }, []);
 
-  return { rows: rows ?? [], loaded: !!rows };
+  return { rows: rows ?? NO_ROWS, loaded: !!rows, status };
 }
 
 export function useProducts(lang) {
   const staticItems = T[lang].arrivals.items;
-  const { rows, loaded } = useProductRows();
+  const { rows, loaded, status } = useProductRows();
 
   // Fall back to the built-in list until Supabase is configured and reachable
-  const products = loaded ? rows.map(r => mapRow(r, lang)) : staticItems;
-  return { products, live: loaded };
+  const products = useMemo(
+    () => (loaded ? mapRows(rows, lang) : staticItems),
+    [rows, loaded, lang, staticItems],
+  );
+  return { products, live: loaded, status };
 }
 
 export function invalidateProductsCache() {
-  cache = null;
   inflight = null;
+  setStore(IDLE);
 }

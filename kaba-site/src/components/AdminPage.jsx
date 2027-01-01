@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Trash2, Plus, LogOut, Package, ClipboardList, Loader2, Pencil, X, BarChart3, Eye, Users } from "lucide-react";
 import { supabase } from "../supabase";
 import { invalidateProductsCache } from "../products";
+import { compressImage, formatBytes, SKIP_BELOW } from "../imageCompress";
 import Logo from "./Logo";
 
 const field = {
@@ -25,7 +26,13 @@ const LEGACY_SIZES = STANDARD_SIZES.slice(0, 4);
 const EMPTY_FORM = {
   name_en: "", name_fr: "", desc_en: "", desc_fr: "", tag_en: "", tag_fr: "",
   price: "", collection: "", sizes: STANDARD_SIZES, sold_out: false,
+  long_desc_en: "", long_desc_fr: "", fabric_en: "", fabric_fr: "", details_en: "", details_fr: "",
 };
+// Columns added by migration-product-details.sql
+const DETAIL_KEYS = ["long_desc_en", "long_desc_fr", "fabric_en", "fabric_fr", "details_en", "details_fr"];
+
+const BUCKET_MARKER = "/product-images/";
+const storagePath = (url) => decodeURIComponent(url.split(BUCKET_MARKER)[1]);
 
 const normalizeSize = (value) => value.trim().replace(/\s+/g, " ").toUpperCase();
 
@@ -150,8 +157,79 @@ function Dashboard() {
 
 /* ================= PRODUCTS ================= */
 
+/* Replaces heavy photos already in the store with full-resolution WebP copies.
+   The originals stay in Supabase Storage, so nothing is lost if a copy is wrong. */
+async function optimizeStoredPhotos(rows, onProgress) {
+  const jobs = rows.flatMap(row => (row.images || [])
+    .filter(url => url.includes(BUCKET_MARKER))
+    .map(url => ({ row, url })));
+  const replacements = new Map();
+  let savedBytes = 0;
+  let replaced = 0;
+  let failed = 0;
+
+  for (const [i, { row, url }] of jobs.entries()) {
+    onProgress(`Checking photo ${i + 1} of ${jobs.length}…`);
+    try {
+      const head = await fetch(url, { method: "HEAD" });
+      if (!head.ok) throw new Error(`HTTP ${head.status}`);
+      const size = Number(head.headers.get("content-length"));
+      if (size && size < SKIP_BELOW) continue;
+
+      onProgress(`Optimising photo ${i + 1} of ${jobs.length}…`);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      const source = new File([blob], storagePath(url).split("/").pop(), { type: blob.type });
+      const result = await compressImage(source);
+      // Re-encoding for a tiny gain isn't worth it
+      if (!result.changed || result.bytes > result.originalBytes * 0.8) continue;
+
+      const path = `${row.slug}/${Date.now()}-opt-${i}.webp`;
+      const { error } = await supabase.storage.from("product-images").upload(path, result.file, {
+        upsert: false, cacheControl: "31536000", contentType: result.file.type,
+      });
+      if (error) throw error;
+      replacements.set(url, {
+        url: supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl,
+        saved: result.originalBytes - result.bytes,
+      });
+    } catch (err) {
+      console.warn("photo not optimised:", url, err.message);
+      failed++;
+    }
+
+    // Save each product as soon as its last photo is done
+    if (jobs[i + 1]?.row !== row) await saveRow(row);
+  }
+  // Products whose last photo was skipped above
+  for (const row of rows) await saveRow(row);
+  return { replaced, savedBytes, failed };
+
+  async function saveRow(row) {
+    const pending = (row.images || []).filter(url => replacements.has(url));
+    if (pending.length === 0) return;
+    try {
+      // Re-read first, so an edit made meanwhile isn't overwritten
+      const { data: current, error: readError } = await supabase.from("products").select("images").eq("id", row.id).single();
+      if (readError) throw readError;
+      const images = current.images.map(url => replacements.get(url)?.url ?? url);
+      const { data, error } = await supabase.from("products").update({ images }).eq("id", row.id).select("id");
+      if (error) throw error;
+      if (!data.length) throw new Error("update not allowed");
+      pending.forEach(url => { savedBytes += replacements.get(url).saved; replaced++; });
+    } catch (err) {
+      console.warn("product photos not updated:", row.slug, err.message);
+      failed += pending.length;
+    }
+    pending.forEach(url => replacements.delete(url));
+  }
+}
+
 function Products() {
   const [rows, setRows] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const [optimizing, setOptimizing] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState(null);
@@ -163,6 +241,31 @@ function Products() {
       .then(({ data, error }) => error ? setError(error.message) : setRows(data));
   };
   useEffect(load, []);
+
+  const afterSave = (savedBytes) => {
+    setNotice(savedBytes > 0
+      ? `Product saved — photos are ${formatBytes(savedBytes)} lighter than the originals.`
+      : "Product saved.");
+    invalidateProductsCache();
+    load();
+  };
+
+  const optimizePhotos = async () => {
+    if (!confirm("Replace heavy photos with lighter full-resolution copies? The originals stay in Supabase Storage.")) return;
+    setNotice(null);
+    setOptimizing("Starting…");
+    try {
+      const { replaced, savedBytes, failed } = await optimizeStoredPhotos(rows, setOptimizing);
+      setNotice([
+        replaced ? `${replaced} photo(s) optimised, ${formatBytes(savedBytes)} lighter.` : "No photo was replaced.",
+        failed ? `${failed} could not be processed and were left as they were.` : "",
+      ].filter(Boolean).join(" "));
+    } finally {
+      setOptimizing(null);
+      invalidateProductsCache();
+      load();
+    }
+  };
 
   const remove = async (row) => {
     if (!confirm(`Delete "${row.name_en}"? This cannot be undone.`)) return;
@@ -184,23 +287,33 @@ function Products() {
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <h2 className="heading-editorial" style={{ fontSize: "1.4rem" }}>Products ({rows.length})</h2>
-        <button onClick={() => { setEditing(null); setShowForm(s => !s); }} className="btn-pill btn-pill-solid" style={{ cursor: "pointer", padding: "10px 22px", fontSize: "0.85rem" }}>
-          <Plus size={15} /> {showForm ? "Close" : "Add Product"}
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {/* Editing is paused while photos are being replaced, and vice versa */}
+          <button onClick={optimizePhotos} disabled={!!optimizing || showForm || !!editing} className="btn-pill btn-pill-outline" style={{ cursor: "pointer", padding: "10px 22px", fontSize: "0.85rem", opacity: optimizing || showForm || editing ? 0.6 : 1 }}>
+            {optimizing || "Optimise photos"}
+          </button>
+          <button onClick={() => { setEditing(null); setNotice(null); setShowForm(s => !s); }} disabled={!!optimizing} className="btn-pill btn-pill-solid" style={{ cursor: "pointer", padding: "10px 22px", fontSize: "0.85rem", opacity: optimizing ? 0.6 : 1 }}>
+            <Plus size={15} /> {showForm ? "Close" : "Add Product"}
+          </button>
+        </div>
       </div>
+
+      {notice && (
+        <p role="status" style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 500, color: "var(--color-accent-dim)", marginBottom: "1.25rem" }}>{notice}</p>
+      )}
 
       {editing ? (
         <ProductForm
           key={editing.id}
           existing={editing}
           collections={[...new Set(rows.map(r => r.collection).filter(Boolean))]}
-          onSaved={() => { setEditing(null); invalidateProductsCache(); load(); }}
+          onSaved={(bytes) => { setEditing(null); afterSave(bytes); }}
           onCancel={() => setEditing(null)}
         />
       ) : showForm ? (
         <ProductForm
           collections={[...new Set(rows.map(r => r.collection).filter(Boolean))]}
-          onSaved={() => { setShowForm(false); invalidateProductsCache(); load(); }}
+          onSaved={(bytes) => { setShowForm(false); afterSave(bytes); }}
           onCancel={() => setShowForm(false)}
         />
       ) : null}
@@ -235,10 +348,10 @@ function Products() {
               </div>
             </div>
             <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.9rem" }}>{Number(row.price)} MAD</div>
-            <button onClick={() => { setShowForm(false); setEditing(row); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Edit" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text)", padding: 8 }}>
+            <button disabled={!!optimizing} onClick={() => { setShowForm(false); setNotice(null); setEditing(row); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Edit" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text)", padding: 8 }}>
               <Pencil size={17} strokeWidth={1.5} />
             </button>
-            <button onClick={() => remove(row)} aria-label="Delete" style={{ background: "none", border: "none", cursor: "pointer", color: "#B3261E", padding: 8 }}>
+            <button disabled={!!optimizing} onClick={() => remove(row)} aria-label="Delete" style={{ background: "none", border: "none", cursor: "pointer", color: "#B3261E", padding: 8 }}>
               <Trash2 size={18} strokeWidth={1.5} />
             </button>
           </div>
@@ -259,10 +372,12 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
     collection: existing.collection ?? "",
     sizes: existing.sizes?.length ? existing.sizes : LEGACY_SIZES,
     sold_out: existing.sold_out === true,
+    ...Object.fromEntries(DETAIL_KEYS.map(k => [k, existing[k] ?? ""])),
   } : EMPTY_FORM);
   const [keptImages, setKeptImages] = useState(existing?.images ?? []);
   const [files, setFiles] = useState([]);
   const [newSize, setNewSize] = useState("");
+  const [progress, setProgress] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
@@ -293,17 +408,26 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
     try {
       const slug = isEdit ? existing.slug : (slugify(form.name_en) || `product-${Date.now()}`);
       const uploaded = [];
+      let savedBytes = 0;
       for (const [i, file] of files.entries()) {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        setProgress({ step: "compress", index: i + 1, total: files.length });
+        // Shrink before upload — full-size phone photos are what burn the storage quota
+        const { file: toUpload, originalBytes, bytes } = await compressImage(file);
+        savedBytes += originalBytes - bytes;
+
+        setProgress({ step: "upload", index: i + 1, total: files.length });
+        const ext = (toUpload.name.split(".").pop() || "jpg").toLowerCase();
         const path = `${slug}/${Date.now()}-${i}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
+        const { error: upErr } = await supabase.storage.from("product-images").upload(path, toUpload, {
           upsert: false,
           cacheControl: "31536000",
+          contentType: toUpload.type,
         });
         if (upErr) throw upErr;
         const { data } = supabase.storage.from("product-images").getPublicUrl(path);
         uploaded.push(data.publicUrl);
       }
+      setProgress(null);
       const images = [...keptImages, ...uploaded];
       const payload = {
         name_en: form.name_en, name_fr: form.name_fr || form.name_en,
@@ -315,6 +439,11 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
         sold_out: form.sold_out,
         images,
       };
+      // Skip untouched detail fields, so saving still works before the migration has run
+      DETAIL_KEYS.forEach(k => {
+        const value = form[k].trim();
+        if (value || existing?.[k]) payload[k] = value;
+      });
       if (isEdit) {
         const { error: updErr } = await supabase.from("products").update(payload).eq("id", existing.id);
         if (updErr) throw updErr;
@@ -326,10 +455,14 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
         const { error: insErr } = await supabase.from("products").insert({ ...payload, slug, sort_order: 99 });
         if (insErr) throw insErr;
       }
-      onSaved();
+      onSaved(savedBytes);
     } catch (err) {
-      setError(err.message);
+      const needsMigration = DETAIL_KEYS.some(k => err.message?.includes(`'${k}'`));
+      setError(needsMigration
+        ? "To save fabric, details or a long description, first run supabase/migration-product-details.sql in the Supabase SQL editor."
+        : err.message);
     } finally {
+      setProgress(null);
       setBusy(false);
     }
   };
@@ -352,6 +485,12 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
         <div><label style={label}>Name (French)</label><input style={field} value={form.name_fr} onChange={set("name_fr")} placeholder="Abaya Harmony en Noir" /></div>
         <div><label style={label}>Description (English)</label><input style={field} value={form.desc_en} onChange={set("desc_en")} placeholder="Satin-finish abaya…" /></div>
         <div><label style={label}>Description (French)</label><input style={field} value={form.desc_fr} onChange={set("desc_fr")} placeholder="Abaya satinée…" /></div>
+        <div><label style={label}>Long description (English)</label><textarea style={{ ...field, resize: "vertical" }} rows={3} value={form.long_desc_en} onChange={set("long_desc_en")} /></div>
+        <div><label style={label}>Long description (French)</label><textarea style={{ ...field, resize: "vertical" }} rows={3} value={form.long_desc_fr} onChange={set("long_desc_fr")} /></div>
+        <div><label style={label}>Fabric (English)</label><input style={field} value={form.fabric_en} onChange={set("fabric_en")} placeholder="Chiffon" /></div>
+        <div><label style={label}>Fabric (French)</label><input style={field} value={form.fabric_fr} onChange={set("fabric_fr")} placeholder="Mousseline" /></div>
+        <div><label style={label}>Details (English)</label><input style={field} value={form.details_en} onChange={set("details_en")} placeholder="Floral print" /></div>
+        <div><label style={label}>Details (French)</label><input style={field} value={form.details_fr} onChange={set("details_fr")} placeholder="Imprimé floral" /></div>
         <div><label style={label}>Color tag (English)</label><input style={field} value={form.tag_en} onChange={set("tag_en")} placeholder="Black" /></div>
         <div><label style={label}>Color tag (French)</label><input style={field} value={form.tag_fr} onChange={set("tag_fr")} placeholder="Noir" /></div>
         <div><label style={label}>Price (MAD) *</label><input style={field} type="number" min="0" value={form.price} onChange={set("price")} required placeholder="350" /></div>
@@ -472,10 +611,17 @@ function ProductForm({ existing, collections = [], onSaved, onCancel }) {
         </>
       )}
 
+      {files.length > 0 && !busy && (
+        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 12 }}>
+          Photos are resized and converted to WebP before upload, so large phone pictures stay small.
+        </p>
+      )}
       {error && <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "#B3261E", marginTop: 12 }}>{error}</p>}
       <div style={{ display: "flex", gap: 12, marginTop: 20, alignItems: "center" }}>
         <button type="submit" disabled={busy} className="btn-pill btn-pill-solid" style={{ cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
-          {busy ? "Saving…" : (isEdit ? "Save Changes" : "Save Product")}
+          {progress
+            ? `${progress.step === "compress" ? "Optimising" : "Uploading"} photo ${progress.index} of ${progress.total}…`
+            : busy ? "Saving…" : (isEdit ? "Save Changes" : "Save Product")}
         </button>
         <button type="button" onClick={onCancel} className="btn-pill btn-pill-outline" style={{ cursor: "pointer" }}>
           Cancel
@@ -692,17 +838,35 @@ function BreakdownCard({ title, entries }) {
   );
 }
 
+const MAX_VIEWS = 20000;
+
+/* Supabase returns at most 1,000 rows per request, so read page by page. */
+async function loadPageViews(since) {
+  const until = new Date().toISOString(); // fixed end, so new visits don't shift the pages
+  const views = [];
+  let total = Infinity;
+  while (views.length < Math.min(total, MAX_VIEWS)) {
+    const { data, error, count } = await supabase.from("page_views").select("*", { count: "exact" })
+      .gte("created_at", since)
+      .lte("created_at", until)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(views.length, views.length + 999);
+    if (error) throw error;
+    total = count ?? total;
+    if (data.length === 0) break;
+    views.push(...data);
+  }
+  return views;
+}
+
 function Analytics() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    supabase.from("page_views").select("*")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(5000)
-      .then(({ data, error }) => error ? setError(error.message) : setRows(data));
+    loadPageViews(since).then(setRows, err => setError(err.message));
   }, []);
 
   if (error) {
@@ -727,10 +891,11 @@ function Analytics() {
     d.setDate(d.getDate() - i);
     days.push(d);
   }
-  const dayKey = (d) => d.toISOString().slice(0, 10);
+  // Local calendar day — toISOString() is UTC and would shift days whenever local time is ahead of it
+  const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   const counts = Object.fromEntries(days.map(d => [dayKey(d), 0]));
   rows.forEach(r => {
-    const k = String(r.created_at).slice(0, 10);
+    const k = dayKey(new Date(r.created_at));
     if (k in counts) counts[k]++;
   });
   const dailyData = days.map(d => ({

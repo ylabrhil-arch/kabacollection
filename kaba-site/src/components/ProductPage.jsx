@@ -3,7 +3,7 @@ import { ChevronRight, Sparkle, Minus, Plus, ShoppingBag, Check } from "lucide-r
 import { LanguageContext, T } from "../i18n";
 import { useRouter } from "../router";
 import { useCart } from "../cart";
-import { useProducts } from "../products";
+import { refreshProducts, useProducts } from "../products";
 
 const DEFAULT_SIZES = ["S", "M", "L", "XL"];
 
@@ -12,7 +12,7 @@ export default function ProductPage({ slug }) {
   const { navigate } = useRouter();
   const { addItem, count } = useCart();
   const tx = T[lang].product;
-  const { products: items } = useProducts(lang);
+  const { products: items, status } = useProducts(lang);
   const product = items.find(p => p.slug === slug);
 
   const [mainImg, setMainImg] = useState(0);
@@ -33,6 +33,22 @@ export default function ProductPage({ slug }) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
 
+  // Not in the built-in list: wait for the live catalogue before deciding it doesn't exist
+  if (!product && status === "idle") {
+    return <div aria-busy="true" style={{ minHeight: "60vh" }} />;
+  }
+
+  if (!product && status === "failed") {
+    return (
+      <section style={{ padding: "120px 2rem", textAlign: "center" }}>
+        <p className="text-body" role="alert" style={{ marginBottom: "2rem" }}>{tx.loadFailed}</p>
+        <button type="button" onClick={refreshProducts} className="btn-pill btn-pill-outline" style={{ cursor: "pointer" }}>
+          {tx.retry}
+        </button>
+      </section>
+    );
+  }
+
   if (!product) {
     return (
       <section style={{ padding: "120px 2rem", textAlign: "center" }}>
@@ -46,6 +62,16 @@ export default function ProductPage({ slug }) {
 
   const related = items.filter(p => p.slug !== slug);
   const availableSizes = product.sizes?.length ? product.sizes : DEFAULT_SIZES;
+
+  // The Harmony copy only describes the Harmony abayas; other pieces use their own text
+  const fallback = product.slug.startsWith("harmony-") ? tx.harmony : { longDesc: tx.longDesc };
+  const longDesc = product.longDesc || fallback.longDesc;
+  const specs = [
+    [tx.specFabric, product.fabric || fallback.fabric],
+    [tx.specDetails, product.details || fallback.details],
+    tx.specMadeIn,
+    [tx.specSizes, `${availableSizes.join(" · ")} · ${tx.customSize}`],
+  ].filter(([, value]) => value);
 
   const handleAddToCart = () => {
     if (product.soldOut) return;
@@ -248,18 +274,16 @@ export default function ProductPage({ slug }) {
           <div style={{ padding: "2rem 0.5rem", maxWidth: "900px" }}>
             {tab === "desc" ? (
               <p className="text-body" style={{ fontSize: "0.95rem" }}>
-                {product.desc} {tx.longDesc}
+                {product.desc} {longDesc}
               </p>
             ) : (
               <table style={{ borderCollapse: "collapse", width: "100%", maxWidth: "560px" }}>
                 <tbody>
-                  {tx.specs.map(([k, v], index) => (
+                  {specs.map(([k, v]) => (
                     <tr key={k} style={{ borderBottom: "1px solid var(--color-surface-border)" }}>
                       <td style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: "0.88rem", padding: "12px 24px 12px 0", whiteSpace: "nowrap" }}>{k}</td>
                       <td className="text-body" style={{ fontSize: "0.88rem", padding: "12px 0" }}>
-                        {index === tx.specs.length - 1
-                          ? `${availableSizes.join(" · ")} · ${tx.customSize}`
-                          : v}
+                        {v}
                       </td>
                     </tr>
                   ))}

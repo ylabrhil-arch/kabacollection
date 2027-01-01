@@ -1,5 +1,7 @@
 -- Kaba Collection — Supabase schema
 -- Run this once in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
+-- Then run every migration-*.sql file, finishing with migration-admin-only.sql:
+-- until that one has run, ANY logged-in account has full admin access.
 
 -- ============ PRODUCTS ============
 create table if not exists products (

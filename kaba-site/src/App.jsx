@@ -18,6 +18,16 @@ import Seo from "./seo";
 import { HOME_PATHS, normalizePath } from "../seo.config";
 import "./App.css";
 
+const LANG_KEY = "kaba-lang";
+
+function loadLang() {
+  try {
+    return localStorage.getItem(LANG_KEY) === "fr" ? "fr" : "en";
+  } catch {
+    return "en";
+  }
+}
+
 const HOME_SECTIONS = ["about", "new-arrivals", "gallery"];
 const ProductPage = lazy(() => import("./components/ProductPage"));
 const CartPage = lazy(() => import("./components/CartPage"));
@@ -100,7 +110,11 @@ function Routes() {
 }
 
 export default function App() {
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = useState(loadLang);
+
+  useEffect(() => {
+    try { localStorage.setItem(LANG_KEY, lang); } catch { /* storage blocked */ }
+  }, [lang]);
 
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>

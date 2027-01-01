@@ -1,11 +1,31 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Minus, Plus, X, ShoppingBag, Check } from "lucide-react";
 import { LanguageContext, T } from "../i18n";
 import { useCart } from "../cart";
 import { useGoToSection, useRouter } from "../router";
 import { supabase } from "../supabase";
+import { mapRows, refreshProducts, useProducts } from "../products";
 
-const priceValue = (str) => parseInt(String(str).replace(/[^\d]/g, ""), 10) || 0;
+const priceValue = (str) => parseFloat(str) || 0;
+
+/* The cart lives in the browser for weeks, so refresh each line from the live
+   catalogue: current price, and whether it can still be ordered. */
+function withLiveData(items, products) {
+  return items.map((item) => {
+    const product = products.find(p => p.slug === item.slug);
+    if (!product) return { ...item, unavailable: true };
+    const sizeGone = product.sizes.length > 0 && !product.sizes.includes(item.size);
+    return {
+      ...item,
+      name: product.name,
+      image: product.images[0] ?? item.image,
+      price: product.price,
+      unavailable: product.soldOut || sizeGone,
+    };
+  });
+}
+
+const cartTotal = (items) => items.reduce((sum, i) => sum + priceValue(i.price) * i.qty, 0);
 
 const field = {
   width: "100%", padding: "13px 14px", borderRadius: "10px",
@@ -22,7 +42,10 @@ const fieldLabel = {
 export default function CartPage() {
   const { lang } = useContext(LanguageContext);
   const tx = T[lang].cart;
-  const { items, updateQty, removeItem, clearCart } = useCart();
+  const { items: storedItems, updateQty, removeItem, clearCart } = useCart();
+  const { products, live } = useProducts(lang);
+  const items = live ? withLiveData(storedItems, products) : storedItems;
+  const hasUnavailable = items.some(i => i.unavailable);
   const { navigate } = useRouter();
   const goToSection = useGoToSection();
 
@@ -32,7 +55,10 @@ export default function CartPage() {
   const [error, setError] = useState(null);
   const [doneMsg, setDoneMsg] = useState(null); // WhatsApp text captured at submit time
 
-  const subtotal = items.reduce((sum, i) => sum + priceValue(i.price) * i.qty, 0);
+  // The catalogue may have been loaded long ago in this tab
+  useEffect(() => { refreshProducts(); }, []);
+
+  const subtotal = cartTotal(items);
   const set = (k) => (e) => setCustomer(c => ({ ...c, [k]: e.target.value }));
 
   const orderLines = () =>
@@ -60,7 +86,20 @@ export default function CartPage() {
 
   const submitOrder = async (e) => {
     e.preventDefault();
+    if (hasUnavailable) return;
     setBusy(true); setError(null);
+
+    // Last check before ordering: never record a price the customer hasn't seen
+    const freshRows = await refreshProducts();
+    if (freshRows) {
+      const fresh = withLiveData(storedItems, mapRows(freshRows, lang));
+      if (fresh.some(i => i.unavailable) || cartTotal(fresh) !== subtotal) {
+        setBusy(false);
+        setError(tx.cartChanged);
+        return;
+      }
+    }
+
     const { error: insErr } = await supabase.from("orders").insert({
       items: items.map(i => ({ slug: i.slug, name: i.name, size: i.size, qty: i.qty, price: priceValue(i.price) })),
       total: subtotal,
@@ -155,6 +194,9 @@ export default function CartPage() {
                       {item.name}
                     </a>
                     <div className="text-body" style={{ fontSize: "0.82rem", marginTop: 4 }}>{tx.size}: {item.size}</div>
+                    {item.unavailable && (
+                      <div style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", fontWeight: 500, marginTop: 4, color: "#B3261E" }}>{tx.unavailable}</div>
+                    )}
                   </div>
                   <button
                     onClick={() => removeItem(item.slug, item.size)}
@@ -193,7 +235,11 @@ export default function CartPage() {
           </div>
         </div>
 
-        {supabase ? (
+        {hasUnavailable ? (
+          <p role="alert" style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", textAlign: "center", marginTop: "2rem", color: "#B3261E" }}>
+            {tx.unavailableNote}
+          </p>
+        ) : supabase ? (
           <>
             {!showForm && (
               <button
